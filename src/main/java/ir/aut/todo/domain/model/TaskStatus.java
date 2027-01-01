@@ -1,6 +1,6 @@
-package ir.aut.todo.model;
+package ir.aut.todo.domain.model;
 
-import ir.aut.todo.exception.ValidationException;
+import ir.aut.todo.domain.exception.ValidationException;
 
 import java.util.Locale;
 

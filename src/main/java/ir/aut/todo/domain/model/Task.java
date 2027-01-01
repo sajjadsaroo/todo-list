@@ -1,6 +1,6 @@
-package ir.aut.todo.model;
+package ir.aut.todo.domain.model;
 
-import ir.aut.todo.exception.BusinessRuleException;
+import ir.aut.todo.domain.exception.BusinessRuleException;
 
 import java.time.LocalDate;
 import java.util.Objects;
