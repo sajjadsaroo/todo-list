@@ -87,11 +87,17 @@ class BehaviorAcceptanceTest {
 
         assertThrows(ValidationException.class, () -> app.authService().register("   ", "StrongPass1"));
         assertThrows(ValidationException.class, () -> app.authService().register("ali", "1234567"));
+        assertThrows(ValidationException.class, () -> app.authService().register("ali", "        "));
 
         User user = app.authService().register("  sajjad  ", "StrongPass1");
         assertEquals("sajjad", user.getUsername());
         assertNotEquals("StrongPass1", user.getPasswordHash());
         assertTrue(user.getPasswordHash().contains(":"));
+
+        User spacedPwdUser = app.authService().register("reza", "my pass 12");
+        assertEquals("reza", spacedPwdUser.getUsername());
+        assertEquals("reza", app.authService().login("reza", "my pass 12").getUsername());
+        app.authService().logout();
 
         assertThrows(BusinessRuleException.class, () -> app.authService().register("sajjad", "AnotherPass1"));
         assertThrows(BusinessRuleException.class, () -> app.authService().register("  sajjad ", "AnotherPass1"));
@@ -103,6 +109,11 @@ class BehaviorAcceptanceTest {
         MutableClock clock = new MutableClock(LocalDate.of(2027, 1, 10), ZONE);
         ApplicationBootstrap app = newApp(clock);
         app.authService().register("sajjad", "Secret123");
+
+        assertThrows(ValidationException.class, () -> app.authService().login("", "Secret123"));
+        assertTrue(app.authService().getCurrentUser().isEmpty());
+        assertThrows(ValidationException.class, () -> app.authService().login("sajjad", ""));
+        assertTrue(app.authService().getCurrentUser().isEmpty());
 
         assertThrows(BusinessRuleException.class, () -> app.authService().login("sajjad", "WrongPass"));
         assertTrue(app.authService().getCurrentUser().isEmpty());
@@ -134,6 +145,7 @@ class BehaviorAcceptanceTest {
         assertThrows(UnauthorizedException.class, () -> app.taskService().getTasksOfList(list.getId()));
         assertThrows(UnauthorizedException.class, () -> app.taskService().editTask(task.getId(), "تغییر", "زیاد", ""));
         assertThrows(UnauthorizedException.class, () -> app.taskService().changeStatus(task.getId(), "انجام‌شده"));
+        assertThrows(UnauthorizedException.class, () -> app.taskService().getOwnedTask(task.getId()));
         assertThrows(UnauthorizedException.class, () -> app.taskService().deleteTask(task.getId()));
         assertThrows(UnauthorizedException.class, () -> app.taskService().getOverdueTasks());
     }
@@ -248,6 +260,11 @@ class BehaviorAcceptanceTest {
         assertThrows(ValidationException.class, () -> app.taskService().addTask(list.getId(), "کار", "فوری", ""));
         assertThrows(ValidationException.class, () -> app.taskService().addTask(list.getId(), "کار", "کم", "2027-01-09"));
         assertThrows(ValidationException.class, () -> app.taskService().addTask(list.getId(), "کار", "کم", "2027-02-30"));
+        assertThrows(ValidationException.class, () -> app.taskService().addTask(list.getId(), "کار", "کم", "2027-02-29"));
+        assertThrows(ValidationException.class, () -> app.taskService().addTask(list.getId(), "کار", "کم", "-"));
+
+        Task leapTask = app.taskService().addTask(list.getId(), "کبیسه", "کم", "2028-02-29");
+        assertEquals(new DueDate(LocalDate.of(2028, 2, 29)), leapTask.getDueDate());
 
         Task t1 = app.taskService().addTask(list.getId(), "  مطالعه  ", "زیاد", "");
         Task t2 = app.taskService().addTask(list.getId(), "مطالعه", "متوسط", "2027-01-10");
@@ -256,7 +273,7 @@ class BehaviorAcceptanceTest {
         assertNull(t1.getDueDate());
         assertEquals(TaskStatus.PENDING, t1.getStatus());
         assertEquals(new DueDate(LocalDate.of(2027, 1, 10)), t2.getDueDate());
-        assertEquals(2, app.taskService().getTasksOfList(list.getId()).size());
+        assertEquals(3, app.taskService().getTasksOfList(list.getId()).size());
     }
 
     @Test
@@ -319,13 +336,13 @@ class BehaviorAcceptanceTest {
                 "2", "sajjad", "Password123",
                 "1", "فهرست اول",
                 "2",
-                "4", "1", "کار بدون مهلت", "زیاد", "",
-                "5", "1",
+                "4", "۱", "کار بدون مهلت", "زیاد", "",
+                "5", "۱",
                 "8", "999",
-                "8", "1", "خیر",
+                "8", "۱", "خیر",
                 "5", "1",
-                "7", "1", "انجام‌شده",
-                "8", "1", "بله",
+                "7", "۱", "انجام‌شده",
+                "8", "۱", "بله",
                 "5", "1",
                 "10",
                 "0"
@@ -370,5 +387,18 @@ class BehaviorAcceptanceTest {
         assertEquals("الف", overdue.get(1).listName());
         assertEquals(t1.getId(), overdue.get(2).taskId());
         assertEquals("الف", overdue.get(2).listName());
+    }
+
+    @Test
+    @DisplayName("Domain invariants enforce list name and task title bounds directly in models")
+    void domainModels_enforceLengthInvariantsDirectly() {
+        assertThrows(ValidationException.class, () -> new TaskList(1L, 1L, "   "));
+        assertThrows(ValidationException.class, () -> new TaskList(1L, 1L, "a".repeat(41)));
+        assertThrows(ValidationException.class, () -> new Task(1L, 1L, "   ", Priority.LOW, null, TaskStatus.PENDING));
+
+        Task task = new Task(1L, 1L, "عنوان معتبر", Priority.MEDIUM, null, TaskStatus.PENDING);
+        assertThrows(ValidationException.class, () -> task.edit("x".repeat(81), Priority.HIGH, null));
+        assertEquals("عنوان معتبر", task.getTitle());
+        assertEquals(Priority.MEDIUM, task.getPriority());
     }
 }

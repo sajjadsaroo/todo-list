@@ -25,9 +25,6 @@ import java.util.Objects;
  * Default implementation of {@link TaskService} using constructor injection.
  */
 public class DefaultTaskService implements TaskService {
-    private static final int MIN_TITLE_LENGTH = 1;
-    private static final int MAX_TITLE_LENGTH = 80;
-
     private final TaskRepository taskRepository;
     private final TaskListRepository taskListRepository;
     private final SessionManager sessionManager;
@@ -46,9 +43,9 @@ public class DefaultTaskService implements TaskService {
     @Override
     public Task addTask(long listId, String rawTitle, String rawPriority, String rawDueDate) {
         TaskList list = requireOwnedList(listId);
-        String title = validateTitle(rawTitle);
+        String title = Task.validateTitle(rawTitle);
         Priority priority = Priority.parse(rawPriority);
-        DueDate dueDate = parseAndValidateDueDate(rawDueDate);
+        DueDate dueDate = parseAndValidateDueDate(rawDueDate, false);
 
         Task toCreate = new Task(null, list.getId(), title, priority, dueDate, TaskStatus.PENDING);
         return taskRepository.save(toCreate);
@@ -68,9 +65,9 @@ public class DefaultTaskService implements TaskService {
         }
 
         // Strict atomic validation: validate every new value before mutating or persisting.
-        String newTitle = validateTitle(rawTitle);
+        String newTitle = Task.validateTitle(rawTitle);
         Priority newPriority = Priority.parse(rawPriority);
-        DueDate newDueDate = parseAndValidateDueDate(rawDueDate);
+        DueDate newDueDate = parseAndValidateDueDate(rawDueDate, true);
 
         task.edit(newTitle, newPriority, newDueDate);
         return taskRepository.save(task);
@@ -140,19 +137,10 @@ public class DefaultTaskService implements TaskService {
         return task;
     }
 
-    private String validateTitle(String rawTitle) {
-        if (rawTitle == null) {
-            throw new ValidationException("عنوان کار باید بین ۱ تا ۸۰ نویسه باشد.");
-        }
-        String trimmed = rawTitle.trim();
-        if (trimmed.length() < MIN_TITLE_LENGTH || trimmed.length() > MAX_TITLE_LENGTH) {
-            throw new ValidationException("عنوان کار پس از حذف فاصله‌های ابتدا و انتها باید بین ۱ تا ۸۰ نویسه باشد.");
-        }
-        return trimmed;
-    }
-
-    private DueDate parseAndValidateDueDate(String rawDueDate) {
-        DueDate dueDate = DueDate.parseOptional(rawDueDate);
+    private DueDate parseAndValidateDueDate(String rawDueDate, boolean allowRemovalDash) {
+        DueDate dueDate = allowRemovalDash
+                ? DueDate.parseOptionalAllowRemoval(rawDueDate)
+                : DueDate.parseOptional(rawDueDate);
         if (dueDate != null && !dueDate.isValidForCreation(LocalDate.now(clock))) {
             throw new ValidationException("مهلت باید یک تاریخ معتبر میلادی از امروز به بعد باشد.");
         }

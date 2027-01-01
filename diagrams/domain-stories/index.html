@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>داستان‌های دامنه — مدیریت کارهای روزانه (To Do List)</title>
+<style>
+  
+  @font-face {
+    font-family: 'IRANSansXFaNum';
+    src: url('file:///C:/Users/SajjaD%20Saroo/AppData/Local/Microsoft/Windows/Fonts/IRANSansXFaNum-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'IRANSansXFaNum';
+    src: url('file:///C:/Users/SajjaD%20Saroo/AppData/Local/Microsoft/Windows/Fonts/IRANSansXFaNum-Medium.ttf') format('truetype');
+    font-weight: 500;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'IRANSansXFaNum';
+    src: url('file:///C:/Users/SajjaD%20Saroo/AppData/Local/Microsoft/Windows/Fonts/IRANSansXFaNum-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'IRANSansXFaNum', 'Segoe UI', Tahoma, sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+    padding: 28px 24px 48px 24px;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  header {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-right: 5px solid #1e3a8a;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  h1 { font-size: 23px; color: #1e3a8a; margin-bottom: 4px; }
+  .lead { font-size: 13.5px; color: #475569; }
+  .legend {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: #334155;
+  }
+  .dot {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    margin-left: 5px;
+    vertical-align: middle;
+  }
+  .sec { margin-bottom: 26px; }
+  .sec h2 {
+    font-size: 17px;
+    color: #0f172a;
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #cbd5e1;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: box-shadow 0.15s ease;
+  }
+  .card:hover { box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08); }
+  .card.main { border-top: 3px solid #43a047; }
+  .card.alt { border-top: 3px solid #d32f2f; }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .story-title { font-size: 15.5px; font-weight: 700; color: #0f172a; }
+  .badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+  .badge.main { background: #dcfce7; color: #166534; }
+  .badge.alt { background: #fee2e2; color: #991b1b; }
+  .card-sub { font-size: 13px; color: #334155; flex: 1; }
+  .card-actions { display: flex; gap: 8px; margin-top: 4px; }
+  .btn {
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    color: #0f172a;
+    background: #f8fafc;
+    text-align: center;
+    flex: 1;
+  }
+  .btn:hover { background: #e2e8f0; }
+  .btn.primary {
+    background: #1e40af;
+    border-color: #1e40af;
+    color: #ffffff;
+  }
+  .btn.primary:hover { background: #1e3a8a; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>داستان‌های دامنه (Domain Storytelling) — مدیریت کارهای روزانه</h1>
+        <div class="lead">۲۴ نمودار مستقل به سبک egon.io (۱۲ داستان کاربری + مسیرهای جایگزین مجزا) | سجاد ساروخانی (40312026)</div>
+      </div>
+      <div class="legend">
+        <span><i class="dot" style="background:#1e88e5"></i>نقش / سیستم</span>
+        <span><i class="dot" style="background:#fbc02d"></i>ورودی کاربر</span>
+        <span><i class="dot" style="background:#8e24aa"></i>بررسی / قاعده</span>
+        <span><i class="dot" style="background:#43a047"></i>نتیجه موفق</span>
+        <span><i class="dot" style="background:#d32f2f"></i>خطا / رد درخواست</span>
+      </div>
+    </header>
+    
+    <section class="sec">
+      <h2>حساب کاربری (5 نمودار)</h2>
+      <div class="grid">
+      <div class="card main">
+        <div class="card-top">
+          <span class="story-title">یوزر استوری ۱</span>
+          <span class="badge main">مسیر اصلی</span>
+        </div>
+        <div class="card-sub">ثبت‌نام موفق</div>
+        <div class="card-actions">
+          <a class="btn primary" href="htmls/US01-1-register-success.html">ارائه تعاملی (HTML)</a>
+          <a class="btn" href="pngs/US01-1-register-success.png" target="_blank">تصویر (PNG)</a>
+        </div>
+      </div>
+      <div class="card alt">
+        <div class="card-top">
+          <span class="story-title">یوزر استوری ۱</span>
+          <span class="badge alt">مسیر جایگزین</span>
+        </div>
+        <div class="card-sub">مسیر جایگزین: نام کاربری خالی/تکراری یا رمز کمتر از ۸ نویسه</div>
+        <div class="card-actions">
+          <a class="btn primary" href="htmls/US01-2-register-invalid.html">ارائه تعاملی (HTML)</a>
+          <a class="btn" href="pngs/US01-2-register-invalid.png" target="_blank">تصویر (PNG)</a>
+        </div>
+      </div>
+      <div class="card main">
+        <div class="card-top">
+          <span class="story-title">یوزر استوری ۲</span>
+          <span class="badge main">مسیر اصلی</span>
+        </div>
+        <div class="card-sub">ورود موفق به حساب کاربری</div>
+        <div class="card-actions">
+          <a class="btn primary" href="htmls/US02-1-login-success.html">ارائه تعاملی (HTML)</a>
+          <a class="btn" href="pngs/US02-1-login-success.png" target="_blank">تصویر (PNG)</a>
+        </div>
+      </div>
+      <div class="card alt">
+        <div class="card-top">
+          <span class="story-title">یوزر استوری ۲</span>
+          <span class="badge alt">مسیر جایگزین</span>
+        </div>
+        <div class="card-sub">مسیر جایگزین: نام کاربری یا رمز عبور اشتباه (ماندن در نقش مهمان)</div>
+        <div class="card-actions">
+          <a class="btn primary" href="htmls/US02-2-login-failed.html">ارائه تعاملی (HTML)</a>
+          <a class="btn" href="pngs/US02-2-login-failed.png" target="_blank">تصویر (PNG)</a>
+        </div>
+      </div>
+      <div class="card main">
+        <div class="card-top">
+          <span class="story-title">یوزر استوری ۳</span>
+          <span class="badge main">مسیر اصلی</span>
+        </div>
+        <div class="card-sub">خروج از حساب کاربری</div>
+        <div class="card-actions">
+          <a class="btn primary" href="htmls/US03-1-logout.html">ارائه تعاملی (HTML)</a>
+          <a class="btn" href="pngs/US03-1-logout.png" target="_blank">تصویر (PNG)</a>
+        </div>
+      </div></div>
+    </section>
+    <section class="sec">
+      <h2>مدیریت فهرست‌ها (7 نمودار)</h2>
+      <div class="grid">
+      <div class="card main">
+        <div class="card-top">
+          <span class="story-title">یوزر استوری ۴</span>
+          <span class="badge main">مسیر اصلی</span>
+        </div>
+        <div class="card-sub">ایجاد فهرست جدید موفق</div>
+        <div class="card-actions">
+          <a class="btn primary" href="htmls/US04-1-create-list-success.html">ارائه تعاملی (HTML)</a>
+          <a class="btn" href="pngs/US04-1-create-list-success.png" target="_blank">تصویر (PNG)</a>
+        </div>
+      </div>
+      <div class="card alt">
+        <div class="card-top">
+          <span class="story-title">یوزر استوری ۴</span>
+          <span class="badge alt">مسیر جایگزین</span>
+        </div>
+        <div class="card-sub">مسیر جایگزین: نام نامعتبر یا تکراری برای همین کاربر</div>
+        <div class="card-actions">
+          <a class="btn primary" href="htmls/US04-2-create-list-invalid.html">ارائه تعاملی (HTML)</a>
+          <a class="btn" href="pngs/US04-2-create-list-invalid.png" target="_blank">تصویر (PNG)</a>
+        </div>
+      </div>
+      <div class="card main">
+        <div class="card-top">
+          <span class="story-title">یوزر استوری ۵</span>
+          <span class="badge main">مسیر اصلی</span>
+        </div>
+        <div class="card-sub">مشاهده فهرست‌ها همراه با تعداد کارهای انجام‌نشده</div>
+        <div class="card-actions">
+          <a class="btn primary" href="htmls/US05-1-view-lists.html">ارائه تعاملی (HTML)</a>
+          <a class="btn" href="pngs/US05-1-view-lists.png" target="_blank">تصویر (PNG)</a>
+        </div>
+      </div>
+      <div class="card alt">
+        <div class="card-top">
+          <span class="story-title">یوزر استوری ۵</span>
+          <span class="badge alt">مسیر جایگزین</span>
+        </div>
+        <div class="card-sub">مسیر جایگزین: کاربر هنوز هیچ فهرستی ندارد</div>
+        <div class="card-actions">
+          <a class="btn primary" href="htmls/US05-2-view-lists-empty.html">ارائه تعاملی (HTML)</a>
+          <a class="btn" href="pngs/US05-2-view-lists-empty.png" target="_blank">تصویر (PNG)</a>
+        </div>
+      </div>
+      <div class="card main">
+        <div class="card-top">
+          <span class="story-title">یوزر استوری ۶</span>
+          <span class="badge main">مسیر اصلی</span>
+        </div>
+        <div class="card-sub">حذف موفق فهرست خالی</div>
+        <div class="card-actions">
+          <a class="btn primary" href="htmls/US06-1-delete-list-success.html">ارائه تعاملی (HTML)</a>
+          <a class="btn" href="pngs/US06-1-delete-list-success.png" target="_blank">تصویر (PNG)</a>
+        </div>
+      </div>
+      <div class="card alt">
+        <div class="card-top">
+          <span class="story-title">یوزر استوری ۶</span>
+          <span class="badge alt">مسیر جایگزین</span>
+        </div>
+        <div class="card-sub">مسیر جایگزین: فهرست غیرخالی (حتی با یک کار انجام‌شده)</div>
+        <div class="card-actions">
+          <a class="btn primary" href="htmls/US06-2-delete-list-non-empty.html">ارائه تعاملی (HTML)</a>
+          <a class="btn" href="pngs/US06-2-delete-list-non-empty.png" target="_blank">تصویر (PNG)</a>
+        </div>
+      </div>
+      <div class="card alt">
+        <div class="card-top">
+          <span class="story-title">محدودیت مشترک ۴ تا ۱۲</span>
+          <span class="badge alt">مسیر جایگزین</span>
+        </div>
+        <div class="card-sub">مسیر جایگزین: شناسه ناموجود یا متعلق به کاربر دیگر</div>
+        <div class="card-actions">
+          <a class="btn primary" href="htmls/US06-3-not-found-or-other-user.html">ارائه تعاملی (HTML)</a>
+          <a class="btn" href="pngs/US06-3-not-found-or-other-user.png" target="_blank">تصویر (PNG)</a>
+        </div>
+      </div></div>
+    </section>
+    <section class="sec">
+      <h2>مدیریت کارها (12 نمودار)</h2>
+      <div class="grid">
+      <div class="card main">
+        <div class="card-top">
+          <span class="story-title">یوزر استوری ۷</span>
+          <span class="badge main">مسیر اصلی</span>
+        </div>
+        <div class="card-sub">افزودن کار جدید موفق به یکی از فهرست‌های کاربر</div>
+        <div class="card-actions">
+          <a class="btn primary" href="htmls/US07-1-add-task-success.html">ارائه تعاملی (HTML)</a>
+          <a class="btn" href="pngs/US07-1-add-task-success.png" target="_blank">تصویر (PNG)</a>
+        </div>
+      </div>
+      <div class="card alt">
+        <div class="card-top">
+          <span class="story-title">یوزر استوری ۷</span>
+          <span class="badge alt">مسیر جایگزین</span>
+        </div>
+        <div class="card-sub">مسیر جایگزین: عنوان، اولویت یا مهلت نامعتبر (یا فهرست غیرمجاز)</div>
+        <div class="card-actions">
+          <a class="btn primary" href="htmls/US07-2-add-task-invalid.html">ارائه تعاملی (HTML)</a>
+          <a class="btn" href="pngs/US07-2-add-task-invalid.png" target="_blank">تصویر (PNG)</a>
+        </div>
+      </div>
+      <div class="card main">
+        <div class="card-top">
+          <span class="story-title">یوزر استوری ۸</span>
+          <span class="badge main">مسیر اصلی</span>
+        </div>
+        <div class="card-sub">مشاهده کارهای یک فهرست</div>
+        <div class="card-actions">
+          <a class="btn primary" href="htmls/US08-1-view-tasks.html">ارائه تعاملی (HTML)</a>
+          <a class="btn" href="pngs/US08-1-view-tasks.png" target="_blank">تصویر (PNG)</a>
+        </div>
+      </div>
+      <div class="card alt">
+        <div class="card-top">
+          <span class="story-title">یوزر استوری ۸</span>
+          <span class="badge alt">مسیر جایگزین</span>
+        </div>
+        <div class="card-sub">مسیر جایگزین: فهرست خالی یا شناسه ناموجود/متعلق به دیگری</div>
+        <div class="card-actions">
+          <a class="btn primary" href="htmls/US08-2-view-tasks-empty.html">ارائه تعاملی (HTML)</a>
+          <a class="btn" href="pngs/US08-2-view-tasks-empty.png" target="_blank">تصویر (PNG)</a>
+        </div>
+      </div>
+      <div class="card main">
+        <div class="card-top">
+          <span class="story-title">یوزر استوری ۹</span>
+          <span class="badge main">مسیر اصلی</span>
+        </div>
+        <div class="card-sub">ویرایش موفق کار انجام‌نشده (همراه با امکان حذف مهلت)</div>
+        <div class="card-actions">
+          <a class="btn primary" href="htmls/US09-1-edit-task-success.html">ارائه تعاملی (HTML)</a>
+          <a class="btn" href="pngs/US09-1-edit-task-success.png" target="_blank">تصویر (PNG)</a>
+        </div>
+      </div>
+      <div class="card alt">
+        <div class="card-top">
+          <span class="story-title">یوزر استوری ۹</span>
+          <span class="badge alt">مسیر جایگزین</span>
+        </div>
+        <div class="card-sub">مسیر جایگزین: کار انجام‌شده یا نامعتبر بودن یکی از مقادیر (رد اتمیک)</div>
+        <div class="card-actions">
+          <a class="btn primary" href="htmls/US09-2-edit-task-rejected.html">ارائه تعاملی (HTML)</a>
+          <a class="btn" href="pngs/US09-2-edit-task-rejected.png" target="_blank">تصویر (PNG)</a>
+        </div>
+      </div>
+      <div class="card main">
+        <div class="card-top">
+          <span class="story-title">یوزر استوری ۱۰</span>
+          <span class="badge main">مسیر اصلی</span>
+        </div>
+        <div class="card-sub">تغییر وضعیت کار و به‌روزرسانی شمارنده فهرست</div>
+        <div class="card-actions">
+          <a class="btn primary" href="htmls/US10-1-change-status-success.html">ارائه تعاملی (HTML)</a>
+          <a class="btn" href="pngs/US10-1-change-status-success.png" target="_blank">تصویر (PNG)</a>
+        </div>
+      </div>
+      <div class="card alt">
+        <div class="card-top">
+          <span class="story-title">یوزر استوری ۱۰</span>
+          <span class="badge alt">مسیر جایگزین</span>
+        </div>
+        <div class="card-sub">مسیر جایگزین: درخواست ثبت همان وضعیت فعلی کار</div>
+        <div class="card-actions">
+          <a class="btn primary" href="htmls/US10-2-change-status-same.html">ارائه تعاملی (HTML)</a>
+          <a class="btn" href="pngs/US10-2-change-status-same.png" target="_blank">تصویر (PNG)</a>
+        </div>
+      </div>
+      <div class="card main">
+        <div class="card-top">
+          <span class="story-title">یوزر استوری ۱۱</span>
+          <span class="badge main">مسیر اصلی</span>
+        </div>
+        <div class="card-sub">حذف موفق کار در هر دو وضعیت با تایید کاربر</div>
+        <div class="card-actions">
+          <a class="btn primary" href="htmls/US11-1-delete-task-confirmed.html">ارائه تعاملی (HTML)</a>
+          <a class="btn" href="pngs/US11-1-delete-task-confirmed.png" target="_blank">تصویر (PNG)</a>
+        </div>
+      </div>
+      <div class="card alt">
+        <div class="card-top">
+          <span class="story-title">یوزر استوری ۱۱</span>
+          <span class="badge alt">مسیر جایگزین</span>
+        </div>
+        <div class="card-sub">مسیر جایگزین: انصراف از تایید حذف (باقی ماندن کار)</div>
+        <div class="card-actions">
+          <a class="btn primary" href="htmls/US11-2-delete-task-cancelled.html">ارائه تعاملی (HTML)</a>
+          <a class="btn" href="pngs/US11-2-delete-task-cancelled.png" target="_blank">تصویر (PNG)</a>
+        </div>
+      </div>
+      <div class="card main">
+        <div class="card-top">
+          <span class="story-title">یوزر استوری ۱۲</span>
+          <span class="badge main">مسیر اصلی</span>
+        </div>
+        <div class="card-sub">مشاهده کارهای عقب‌افتاده از همه فهرست‌ها</div>
+        <div class="card-actions">
+          <a class="btn primary" href="htmls/US12-1-view-overdue.html">ارائه تعاملی (HTML)</a>
+          <a class="btn" href="pngs/US12-1-view-overdue.png" target="_blank">تصویر (PNG)</a>
+        </div>
+      </div>
+      <div class="card alt">
+        <div class="card-top">
+          <span class="story-title">یوزر استوری ۱۲</span>
+          <span class="badge alt">مسیر جایگزین</span>
+        </div>
+        <div class="card-sub">مسیر جایگزین: هیچ کار عقب‌افتاده‌ای وجود ندارد</div>
+        <div class="card-actions">
+          <a class="btn primary" href="htmls/US12-2-view-overdue-empty.html">ارائه تعاملی (HTML)</a>
+          <a class="btn" href="pngs/US12-2-view-overdue-empty.png" target="_blank">تصویر (PNG)</a>
+        </div>
+      </div></div>
+    </section>
+  </div>
+</body>
+</html>

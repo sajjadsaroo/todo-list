@@ -41,7 +41,7 @@ public class InMemoryUserRepository implements UserRepository {
             throw new DataAccessException("نام کاربری برای جست‌وجو نمی‌تواند خالی باشد.");
         }
         return store.values().stream()
-                .filter(u -> u.getUsername().equals(username))
+                .filter(u -> u.hasUsername(username))
                 .findFirst()
                 .map(this::copy);
     }
