@@ -1,0 +1,88 @@
+@startuml object-diagram
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam RoundCorner 8
+skinparam ObjectBorderColor #1E3A8A
+skinparam ObjectBackgroundColor #F8FAFC
+skinparam ArrowColor #334155
+
+title Object Diagram - Runtime Snapshot (Today = 2027-01-15)
+
+object "session : InMemorySessionManager" as session {
+    currentUser = sajjad
+}
+
+object "sajjad : User" as sajjad {
+    id = 1L
+    username = "sajjad"
+    passwordHash = "65536:<salt>:<hash>"
+}
+
+object "workList : TaskList" as workList {
+    id = 1L
+    ownerId = 1L
+    name = "University"
+}
+
+object "emptyList : TaskList" as emptyList {
+    id = 2L
+    ownerId = 1L
+    name = "Archive"
+}
+
+object "overdueTask : Task" as overdueTask {
+    id = 1L
+    listId = 1L
+    title = "Submit midterm report"
+    priority = HIGH
+    dueDate = due1
+    status = PENDING
+}
+
+object "doneTask : Task" as doneTask {
+    id = 2L
+    listId = 1L
+    title = "Create GitHub repo"
+    priority = MEDIUM
+    dueDate = null
+    status = DONE
+}
+
+object "due1 : DueDate" as due1 {
+    date = 2027-01-12
+}
+
+object "userRepo : InMemoryUserRepository" as userRepo {
+    idSequence = 2
+}
+
+object "listRepo : InMemoryTaskListRepository" as listRepo {
+    idSequence = 3
+}
+
+object "taskRepo : InMemoryTaskRepository" as taskRepo {
+    idSequence = 3
+}
+
+object "taskService : DefaultTaskService" as taskService {
+    clock = systemClock (2027-01-15)
+}
+
+session --> sajjad : currentUser
+userRepo --> sajjad : store[1]
+listRepo --> workList : store[1]
+listRepo --> emptyList : store[2]
+taskRepo --> overdueTask : store[1]
+taskRepo --> doneTask : store[2]
+overdueTask --> due1 : dueDate
+overdueTask ..> workList : listId=1L
+doneTask ..> workList : listId=1L
+workList ..> sajjad : ownerId=1L
+emptyList ..> sajjad : ownerId=1L
+taskService --> taskRepo
+taskService --> listRepo
+taskService --> session
+@enduml

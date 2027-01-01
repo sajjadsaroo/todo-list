@@ -1,0 +1,82 @@
+@startuml activity-diagram
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam RoundCorner 8
+skinparam ActivityBorderColor #1E3A8A
+skinparam ActivityBackgroundColor #EFF6FF
+skinparam ActivityDiamondBackgroundColor #FEF9C3
+skinparam ActivityDiamondBorderColor #A16207
+skinparam SwimlaneBorderColor #64748B
+skinparam SwimlaneTitleFontSize 13
+
+title Activity Diagram - Edit Task (US9) with Atomic Validation
+
+|CLI (TaskCliHandler)|
+start
+:Read taskId, newTitle,\nnewPriority, newDueDate;
+:Call taskService.editTask(...);
+
+|Service (DefaultTaskService)|
+:sessionManager.requireCurrentUser();
+if (User logged in?) then (no)
+    :Throw UnauthorizedException;
+    |CLI (TaskCliHandler)|
+    :ConsoleUi prints auth error;
+    stop
+else (yes)
+endif
+
+|Repository (Task/TaskList)|
+:taskRepository.findById(taskId);
+if (Task exists?) then (no)
+    |Service (DefaultTaskService)|
+    :Throw NotFoundException\n("not found message");
+    |CLI (TaskCliHandler)|
+    :Display exact not-found message;
+    stop
+else (yes)
+endif
+
+|Repository (Task/TaskList)|
+:taskListRepository.findById(task.listId);
+
+|Service (DefaultTaskService)|
+if (List exists and owned by user?) then (no)
+    :Throw NotFoundException\n("not found message");
+    |CLI (TaskCliHandler)|
+    :Display exact not-found message;
+    stop
+else (yes)
+endif
+
+|Service (DefaultTaskService)|
+if (task.isEditable()? [PENDING]) then (no)
+    :Throw BusinessRuleException\n(only PENDING tasks editable);
+    |CLI (TaskCliHandler)|
+    :Display business rule error;
+    stop
+else (yes)
+endif
+
+|Service (DefaultTaskService)|
+:Validate ALL new values first:\n- trimmed title length 1..80\n- Priority.parse(newPriority)\n- DueDate.parseOptional >= today\n  (null allowed to remove dueDate);
+
+if (All new fields valid?) then (no)
+    :Throw ValidationException\n(NO field mutated - atomic rollback);
+    |CLI (TaskCliHandler)|
+    :Display validation error;\nOriginal task unchanged;
+    stop
+else (yes)
+    |Service (DefaultTaskService)|
+    :task.edit(title, priority, dueDate);
+endif
+
+|Repository (Task/TaskList)|
+:taskRepository.save(task);
+
+|CLI (TaskCliHandler)|
+:Display edit success message;
+stop
+@enduml
