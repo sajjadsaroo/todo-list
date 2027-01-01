@@ -15,7 +15,7 @@ skinparam InterfaceHeaderBackgroundColor #DCFCE7
 skinparam InterfaceBorderColor #15803D
 skinparam ArrowColor #334155
 
-title Final Class Diagram - Daily Task Manager (To Do List)
+title Class Diagram - To Do List
 
 package "ir.aut.todo.domain.model" {
     class User {

@@ -11,7 +11,7 @@ skinparam ActivityDiamondBorderColor #A16207
 skinparam SwimlaneBorderColor #64748B
 skinparam SwimlaneTitleFontSize 13
 
-title Activity Diagram - Edit Task (US9) with Atomic Validation
+title Activity Diagram - Edit Task
 
 |CLI (TaskCliHandler)|
 start
