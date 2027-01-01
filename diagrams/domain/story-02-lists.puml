@@ -1,0 +1,51 @@
+@startuml story-02-lists
+!pragma layout smetana
+top to bottom direction
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "IRANSansXFaNum"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam RoundCorner 10
+skinparam ArrowColor #334155
+skinparam ArrowFontColor #0F172A
+skinparam ArrowFontSize 11
+skinparam ActorBorderColor #1E40AF
+skinparam ActorBackgroundColor #DBEAFE
+skinparam PackageBorderColor #64748B
+skinparam PackageBackgroundColor #F8FAFC
+skinparam RectangleBorderColor #B45309
+skinparam RectangleBackgroundColor #FEF3C7
+
+title داستان دامنه 2: مدیریت فهرست‌ها (ایجاد، مشاهده و حذف)
+
+package "مسیر اصلی داستان‌های کاربری 4 تا 6" as MainFlow #F0F9FF {
+    actor "کاربر" as User
+    rectangle "نام فهرست" as ListName <<شیء کاری>>
+    rectangle "سیستم مدیریت کارها" as Sys <<سیستم>>
+    rectangle "فهرست شخصی" as TaskList <<شیء کاری>>
+    rectangle "خلاصه فهرست‌ها\n(شناسه، نام، تعداد انجام‌نشده)" as ListSummary <<شیء کاری>>
+
+    User --> ListName : 1. ثبت می‌کند (1 تا 40 نویسه)
+    ListName --> Sys : 2. بررسی یکتایی نام برای کاربر
+    Sys --> TaskList : 3. فهرست خالی ایجاد می‌کند
+    User --> Sys : 4. درخواست مشاهده فهرست‌ها
+    Sys --> ListSummary : 5. تهیه می‌کند (فهرست خالی با عدد صفر)
+    User --> TaskList : 6. درخواست حذف فهرست خالی
+    TaskList ..> Sys : 7. حذف پس از تایید خالی بودن
+}
+
+package "مسیرهای جایگزین (خطاها و محدودیت‌ها)" as AltFlow #FFF5F5 {
+    rectangle "ب1: نام فهرست خالی، بیش از 40 نویسه یا تکراری برای همین کاربر\nنتیجه: رد ایجاد و حفظ داده‌ها" as Alt1 #FFE4E6
+    rectangle "ب2: کاربر هیچ فهرستی ندارد\nنتیجه: نمایش پیام مناسب در مشاهده" as Alt2 #FFE4E6
+    rectangle "ب3: فهرست دارای کار انجام‌نشده یا حتی یک کار انجام‌شده\nنتیجه: رد حذف و نمایش دلیل" as Alt3 #FFE4E6
+    rectangle "ب4: شناسه ناموجود یا متعلق به کاربر دیگر\nنتیجه: نمایش دقیق «مورد یافت نشد»" as Alt4 #FFE4E6
+
+    Alt1 -[hidden]right-> Alt2
+    Alt3 -[hidden]right-> Alt4
+    Alt1 -[hidden]down-> Alt3
+    Alt2 -[hidden]down-> Alt4
+}
+
+MainFlow -[hidden]down-> AltFlow
+@enduml

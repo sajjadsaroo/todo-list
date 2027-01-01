@@ -1,0 +1,52 @@
+@startuml story-01-account
+!pragma layout smetana
+top to bottom direction
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "IRANSansXFaNum"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam RoundCorner 10
+skinparam ArrowColor #334155
+skinparam ArrowFontColor #0F172A
+skinparam ArrowFontSize 11
+skinparam ActorBorderColor #1E40AF
+skinparam ActorBackgroundColor #DBEAFE
+skinparam PackageBorderColor #64748B
+skinparam PackageBackgroundColor #F8FAFC
+skinparam RectangleBorderColor #B45309
+skinparam RectangleBackgroundColor #FEF3C7
+
+title داستان دامنه 1: مدیریت حساب کاربری (ثبت‌نام، ورود و خروج)
+
+package "مسیر اصلی داستان‌های کاربری 1 تا 3" as MainFlow #F0F9FF {
+    actor "مهمان" as Guest
+    actor "کاربر" as User
+    rectangle "نام کاربری و رمز عبور" as Creds <<شیء کاری>>
+    rectangle "حساب کاربری" as Account <<شیء کاری>>
+    rectangle "نشست کاربری" as Session <<شیء کاری>>
+    rectangle "سیستم مدیریت کارها" as Sys <<سیستم>>
+
+    Guest --> Creds : 1. وارد می‌کند (ثبت‌نام)
+    Creds --> Sys : 2. اعتبارسنجی یکتایی نام و طول رمز
+    Sys --> Account : 3. می‌سازد (ذخیره هش رمز عبور)
+    User --> Creds : 4. ارسال می‌کند (ورود)
+    Sys --> Session : 5. ایجاد می‌کند پس از تایید اعتبار
+    User --> Session : 6. می‌بندد (خروج از حساب)
+    Session ..> Guest : 7. بازگشت به نقش مهمان
+}
+
+package "مسیرهای جایگزین (خطاها و محدودیت‌ها)" as AltFlow #FFF5F5 {
+    rectangle "الف1: نام کاربری خالی یا تکراری پس از حذف فاصله ابتدا و انتها\nنتیجه: رد ثبت‌نام و نمایش پیام خطا" as Alt1 #FFE4E6
+    rectangle "الف2: رمز عبور خالی یا کمتر از 8 نویسه\nنتیجه: رد ثبت‌نام بدون ساخت حساب" as Alt2 #FFE4E6
+    rectangle "الف3: نام کاربری یا رمز عبور اشتباه در ورود\nنتیجه: نمایش پیام خطا و ماندن در نقش مهمان" as Alt3 #FFE4E6
+    rectangle "الف4: تلاش برای عملیات فهرست یا کار پس از خروج\nنتیجه: مسدودسازی و الزام به ورود مجدد" as Alt4 #FFE4E6
+
+    Alt1 -[hidden]right-> Alt2
+    Alt3 -[hidden]right-> Alt4
+    Alt1 -[hidden]down-> Alt3
+    Alt2 -[hidden]down-> Alt4
+}
+
+MainFlow -[hidden]down-> AltFlow
+@enduml
