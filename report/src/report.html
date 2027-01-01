@@ -366,6 +366,36 @@
     color: #1e3a8a;
   }
 
+  /* 2-column Domain Storytelling Grid */
+  .story-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 6px 0 8px 0;
+  }
+  .story-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 4px;
+    background: #ffffff;
+    text-align: center;
+    break-inside: avoid;
+  }
+  .story-card img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 3px;
+  }
+  .story-cap {
+    font-size: 7.4pt;
+    font-weight: 700;
+    color: #334155;
+    margin-top: 3px;
+    padding-top: 3px;
+    border-top: 1px solid #e2e8f0;
+  }
+
   /* Page breaks */
   .page-break {
     page-break-before: always;
@@ -432,7 +462,7 @@
     </tr>
     <tr>
       <td class="label">فایل گزارش و نمودارها</td>
-      <td class="value">فرمت منبع <code>.puml</code> + خروجی‌های <code>.svg</code> و <code>.png</code> با فونت IRANSansXFaNum</td>
+      <td class="value">۲۴ داستان دامنه (<code>htmls/</code> تعاملی + <code>pngs/</code>) و مدل‌ها/UML با منبع <code>.puml</code> (فونت IRANSansXFaNum)</td>
     </tr>
   </table>
 
@@ -496,29 +526,66 @@
 <section class="page-break">
   <h1 class="sec-title">بخش ۲ — طراحی دامنه (Domain Design)</h1>
   <p>
-    در مرحله ۱، پیش از نوشتن کد، مفاهیم اصلی مسئله با استفاده از سه نمودار <strong>داستان دامنه (Domain Storytelling)</strong>
-    (شامل نقش‌ها، اشیای کاری، فعالیت‌های شماره‌دار و مسیرهای جایگزین مجزا) و یک <strong>مدل دامنه (Domain Model)</strong>
-    مدل‌سازی شدند.
+    در مرحله ۱، داستان‌های دامنه به سبک استاندارد <strong>egon.io (Domain Story Modeler)</strong> در قالب
+    <strong>۲۴ نمودار مستقل</strong> (مسیر اصلی و مسیرهای جایگزین مجزا برای هر ۱۲ داستان کاربری) طراحی شدند.
+    نسخه تعاملی گام‌به‌گام آن‌ها در پوشه <code>diagrams/domain-stories/htmls/</code> (با صفحه فهرست
+    <code>index.html</code>) و تصاویر متناظر در <code>diagrams/domain-stories/pngs/</code> قرار دارند.
+    <span style="color:#1e88e5;font-weight:700;">آبی</span>: نقش/سیستم ·
+    <span style="color:#d97706;font-weight:700;">زرد</span>: ورودی کاربر ·
+    <span style="color:#8e24aa;font-weight:700;">بنفش</span>: بررسی/قاعده داخلی ·
+    <span style="color:#15803d;font-weight:700;">سبز</span>: خروجی موفق ·
+    <span style="color:#dc2626;font-weight:700;">قرمز</span>: خطا/رد درخواست.
   </p>
 
-  <figure class="diagram half">
-    <img src="../../diagrams/domain/story-01-account.png" alt="داستان دامنه ۱ — مدیریت حساب کاربری">
-    <figcaption>شکل ۲-۱: داستان دامنه ۱ — ثبت‌نام، ورود و خروج (US1 تا US3) همراه با مسیرهای جایگزین الف۱ تا الف۴</figcaption>
-  </figure>
-
-  <figure class="diagram half">
-    <img src="../../diagrams/domain/story-02-lists.png" alt="داستان دامنه ۲ — مدیریت فهرست‌ها">
-    <figcaption>شکل ۲-۲: داستان دامنه ۲ — ایجاد، مشاهده و حذف فهرست (US4 تا US6) همراه با مسیرهای جایگزین ب۱ تا ب۴</figcaption>
-  </figure>
+  <h2 class="sub-title">۲-۱. داستان‌های دامنه حساب کاربری و ایجاد فهرست (US1 تا US4 — نمودار ۱ تا ۶)</h2>
+  <div class="story-grid">
+    <div class="story-card"><img src="../../diagrams/domain-stories/pngs/US01-1-register-success.png" alt="US01-1"><div class="story-cap">شکل ۲-۱: US1 — ثبت‌نام موفق</div></div>
+    <div class="story-card"><img src="../../diagrams/domain-stories/pngs/US01-2-register-invalid.png" alt="US01-2"><div class="story-cap">شکل ۲-۲: US1 (جایگزین) — نام تکراری/خالی یا رمز کوتاه</div></div>
+    <div class="story-card"><img src="../../diagrams/domain-stories/pngs/US02-1-login-success.png" alt="US02-1"><div class="story-cap">شکل ۲-۳: US2 — ورود موفق</div></div>
+    <div class="story-card"><img src="../../diagrams/domain-stories/pngs/US02-2-login-failed.png" alt="US02-2"><div class="story-cap">شکل ۲-۴: US2 (جایگزین) — اعتبار اشتباه و ماندن در مهمان</div></div>
+    <div class="story-card"><img src="../../diagrams/domain-stories/pngs/US03-1-logout.png" alt="US03-1"><div class="story-cap">شکل ۲-۵: US3 — خروج و مسدودشدن US4 تا US12</div></div>
+    <div class="story-card"><img src="../../diagrams/domain-stories/pngs/US04-1-create-list-success.png" alt="US04-1"><div class="story-cap">شکل ۲-۶: US4 — ایجاد فهرست خالی موفق</div></div>
+  </div>
 </section>
 
 <section class="page-break">
-  <figure class="diagram half">
-    <img src="../../diagrams/domain/story-03-tasks.png" alt="داستان دامنه ۳ — مدیریت کارها">
-    <figcaption>شکل ۲-۳: داستان دامنه ۳ — چرخه عمر کارها و کارهای عقب‌افتاده (US7 تا US12) همراه با مسیرهای جایگزین ج۱ تا ج۷</figcaption>
-  </figure>
+  <h2 class="sub-title" style="margin-top:0;">۲-۲. داستان‌های دامنه مدیریت فهرست‌ها و محدودیت مشترک (US4 تا US6 — نمودار ۷ تا ۱۲)</h2>
+  <div class="story-grid">
+    <div class="story-card"><img src="../../diagrams/domain-stories/pngs/US04-2-create-list-invalid.png" alt="US04-2"><div class="story-cap">شکل ۲-۷: US4 (جایگزین) — نام نامعتبر یا تکراری</div></div>
+    <div class="story-card"><img src="../../diagrams/domain-stories/pngs/US05-1-view-lists.png" alt="US05-1"><div class="story-cap">شکل ۲-۸: US5 — مشاهده فهرست‌ها (خالی با صفر)</div></div>
+    <div class="story-card"><img src="../../diagrams/domain-stories/pngs/US05-2-view-lists-empty.png" alt="US05-2"><div class="story-cap">شکل ۲-۹: US5 (جایگزین) — کاربر فهرستی ندارد</div></div>
+    <div class="story-card"><img src="../../diagrams/domain-stories/pngs/US06-1-delete-list-success.png" alt="US06-1"><div class="story-cap">شکل ۲-۱۰: US6 — حذف موفق فهرست خالی</div></div>
+    <div class="story-card"><img src="../../diagrams/domain-stories/pngs/US06-2-delete-list-non-empty.png" alt="US06-2"><div class="story-cap">شکل ۲-۱۱: US6 (جایگزین) — رد حذف فهرست غیرخالی</div></div>
+    <div class="story-card"><img src="../../diagrams/domain-stories/pngs/US06-3-not-found-or-other-user.png" alt="US06-3"><div class="story-cap">شکل ۲-۱۲: مشترک US4–12 — پیام دقیق «مورد یافت نشد»</div></div>
+  </div>
+</section>
 
-  <h2 class="sub-title">تصمیم سطح انتزاع در مدل دامنه (مطابق استانداردهای مهندسی نرم‌افزار)</h2>
+<section class="page-break">
+  <h2 class="sub-title" style="margin-top:0;">۲-۳. داستان‌های دامنه افزودن، مشاهده و ویرایش کارها (US7 تا US9 — نمودار ۱۳ تا ۱۸)</h2>
+  <div class="story-grid">
+    <div class="story-card"><img src="../../diagrams/domain-stories/pngs/US07-1-add-task-success.png" alt="US07-1"><div class="story-cap">شکل ۲-۱۳: US7 — افزودن کار موفق</div></div>
+    <div class="story-card"><img src="../../diagrams/domain-stories/pngs/US07-2-add-task-invalid.png" alt="US07-2"><div class="story-cap">شکل ۲-۱۴: US7 (جایگزین) — عنوان/اولویت/مهلت نامعتبر</div></div>
+    <div class="story-card"><img src="../../diagrams/domain-stories/pngs/US08-1-view-tasks.png" alt="US08-1"><div class="story-cap">شکل ۲-۱۵: US8 — مشاهده کارها («بدون مهلت»)</div></div>
+    <div class="story-card"><img src="../../diagrams/domain-stories/pngs/US08-2-view-tasks-empty.png" alt="US08-2"><div class="story-cap">شکل ۲-۱۶: US8 (جایگزین) — فهرست خالی یا ناموجود</div></div>
+    <div class="story-card"><img src="../../diagrams/domain-stories/pngs/US09-1-edit-task-success.png" alt="US09-1"><div class="story-cap">شکل ۲-۱۷: US9 — ویرایش موفق کار انجام‌نشده</div></div>
+    <div class="story-card"><img src="../../diagrams/domain-stories/pngs/US09-2-edit-task-rejected.png" alt="US09-2"><div class="story-cap">شکل ۲-۱۸: US9 (جایگزین) — کار انجام‌شده / رد اتمیک</div></div>
+  </div>
+</section>
+
+<section class="page-break">
+  <h2 class="sub-title" style="margin-top:0;">۲-۴. داستان‌های دامنه تغییر وضعیت، حذف و کارهای عقب‌افتاده (US10 تا US12 — نمودار ۱۹ تا ۲۴)</h2>
+  <div class="story-grid">
+    <div class="story-card"><img src="../../diagrams/domain-stories/pngs/US10-1-change-status-success.png" alt="US10-1"><div class="story-cap">شکل ۲-۱۹: US10 — تغییر وضعیت موفق</div></div>
+    <div class="story-card"><img src="../../diagrams/domain-stories/pngs/US10-2-change-status-same.png" alt="US10-2"><div class="story-cap">شکل ۲-۲۰: US10 (جایگزین) — رد وضعیت تکراری</div></div>
+    <div class="story-card"><img src="../../diagrams/domain-stories/pngs/US11-1-delete-task-confirmed.png" alt="US11-1"><div class="story-cap">شکل ۲-۲۱: US11 — حذف موفق پس از تایید</div></div>
+    <div class="story-card"><img src="../../diagrams/domain-stories/pngs/US11-2-delete-task-cancelled.png" alt="US11-2"><div class="story-cap">شکل ۲-۲۲: US11 (جایگزین) — انصراف از تایید حذف</div></div>
+    <div class="story-card"><img src="../../diagrams/domain-stories/pngs/US12-1-view-overdue.png" alt="US12-1"><div class="story-cap">شکل ۲-۲۳: US12 — مشاهده عقب‌افتاده‌ها (مرتب‌شده)</div></div>
+    <div class="story-card"><img src="../../diagrams/domain-stories/pngs/US12-2-view-overdue-empty.png" alt="US12-2"><div class="story-cap">شکل ۲-۲۴: US12 (جایگزین) — نبود کار عقب‌افتاده</div></div>
+  </div>
+</section>
+
+<section class="page-break">
+  <h2 class="sub-title" style="margin-top:0;">۲-۵. مدل دامنه متعادل (مطابق استانداردهای مهندسی نرم‌افزار)</h2>
   <div class="callout">
     مدل دامنه با هدف <strong>انتزاع متعادل</strong> رسم شده است: از طرفی از جزئیات فنی و پیاده‌سازی نظیر الگوریتم
     <code>PBKDF2</code>، تولید <code>salt</code>، کلاس‌های کمکی <code>PasswordEncoder</code>، واسط‌های <code>Repository</code>،
@@ -528,9 +595,9 @@
     فیلدهای کلیدی، امضای متدها و قواعد نامتغیر کسب‌وکار (Invariants) به‌طور شفاف نمایش داده شده‌اند.
   </div>
 
-  <figure class="diagram half">
+  <figure class="diagram tall">
     <img src="../../diagrams/domain/domain-model.png" alt="مدل دامنه سامانه">
-    <figcaption>شکل ۲-۴: مدل دامنه سامانه مدیریت کارهای روزانه (To Do List)</figcaption>
+    <figcaption>شکل ۲-۲۵: مدل دامنه سامانه مدیریت کارهای روزانه (To Do List)</figcaption>
   </figure>
 </section>
 
@@ -780,7 +847,8 @@
       <tr><td><code>stage-3-architecture-refactor</code></td><td><code>develop</code></td><td>PR #3 — معماری لایه‌ای، SOLID، قرارداد مخازن، ۱۵ تست و مقایسه رفتار</td></tr>
       <tr><td><code>stage-4-uml-diagrams</code></td><td><code>develop</code></td><td>PR #4 — ۶ نمودار UML نهایی (کلاس، شیء، فعالیت، کامپوننت، استقرار و توالی)</td></tr>
       <tr><td><code>stage-6-docs-and-report</code></td><td><code>develop</code></td><td>PR #5 — فایل <code>README.md</code> کامل و گزارش PDF فارسی با فونت IRANSans</td></tr>
-      <tr><td><code>develop</code></td><td><code>main</code></td><td>PR #6 — ادغام نسخه نهایی پروژه میان‌ترم در شاخه اصلی <code>main</code></td></tr>
+      <tr><td><code>docs-domain-stories-redesign</code></td><td><code>develop</code></td><td>بازطراحی ۲۴ داستان دامنه مستقل به سبک <code>egon.io</code> با فایل‌های <code>htmls/</code> و <code>pngs/</code> (ثبت‌شده به‌صورت محلی)</td></tr>
+      <tr><td><code>develop</code></td><td><code>main</code></td><td>ادغام نسخه نهایی پروژه میان‌ترم در شاخه اصلی <code>main</code></td></tr>
     </tbody>
   </table>
 
