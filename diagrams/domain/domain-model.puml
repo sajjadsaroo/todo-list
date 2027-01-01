@@ -1,0 +1,107 @@
+@startuml domain-model
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam RoundCorner 8
+skinparam ClassBorderColor #1E3A8A
+skinparam ClassBackgroundColor #F8FAFC
+skinparam ClassHeaderBackgroundColor #DBEAFE
+skinparam EnumBackgroundColor #FEF9C3
+skinparam EnumBorderColor #A16207
+skinparam ArrowColor #334155
+skinparam ArrowFontSize 11
+
+title Domain Model - Daily Task Manager (To Do List)
+
+class User <<Entity>> {
+    - id: Long
+    - username: String
+    - passwordHash: String
+    + getId(): Long
+    + getUsername(): String
+    + hasUsername(username: String): boolean
+    + verifyCredentials(rawPassword: String): boolean
+}
+
+class TaskList <<Entity>> {
+    - id: Long
+    - ownerId: Long
+    - name: String
+    - tasks: List<Task>
+    + getId(): Long
+    + getOwnerId(): Long
+    + getName(): String
+    + addTask(task: Task): void
+    + removeTask(taskId: Long): void
+    + isEmpty(): boolean
+    + countPendingTasks(): int
+    + getTasks(): List<Task>
+}
+
+class Task <<Entity>> {
+    - id: Long
+    - listId: Long
+    - title: String
+    - priority: Priority
+    - dueDate: DueDate
+    - status: TaskStatus
+    + getId(): Long
+    + getTitle(): String
+    + getPriority(): Priority
+    + getDueDate(): DueDate
+    + getStatus(): TaskStatus
+    + edit(title: String, priority: Priority, dueDate: DueDate): void
+    + markDone(): void
+    + markPending(): void
+    + isEditable(): boolean
+    + isOverdue(today: LocalDate): boolean
+}
+
+class DueDate <<ValueObject>> {
+    - date: LocalDate
+    + getDate(): LocalDate
+    + isBefore(date: LocalDate): boolean
+    + isValidForCreation(today: LocalDate): boolean
+}
+
+enum Priority <<ValueObject>> {
+    LOW
+    MEDIUM
+    HIGH
+}
+
+enum TaskStatus <<ValueObject>> {
+    PENDING
+    DONE
+}
+
+User "1" --> "0..*" TaskList : owns >
+TaskList "1" *-- "0..*" Task : contains >
+Task "0..*" --> "1" Priority : has >
+Task "0..*" --> "1" TaskStatus : has >
+Task "0..*" --> "0..1" DueDate : scheduled for >
+
+note bottom of User
+  Abstraction decision:
+  Password hashing algorithm, salt,
+  and encoding utilities are intentionally
+  excluded from the domain model.
+end note
+
+note right of TaskList
+  Business invariants:
+  - Name length after trim: 1..40
+  - Name unique per owner
+  - Only empty list can be deleted
+end note
+
+note right of Task
+  Business invariants:
+  - Title length after trim: 1..80
+  - Duplicate titles allowed
+  - Edit allowed only when PENDING
+end note
+@enduml
