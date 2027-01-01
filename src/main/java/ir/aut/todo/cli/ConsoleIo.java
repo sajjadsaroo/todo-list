@@ -45,9 +45,24 @@ public class ConsoleIo {
     public long readLong(String prompt) {
         String line = requireInput(prompt);
         try {
-            return Long.parseLong(line.trim());
+            return Long.parseLong(normalizeDigits(line.trim()));
         } catch (NumberFormatException e) {
             throw new ValidationException("شناسه باید یک عدد صحیح باشد.");
         }
+    }
+
+    private String normalizeDigits(String input) {
+        StringBuilder sb = new StringBuilder(input.length());
+        for (int i = 0; i < input.length(); i++) {
+            char ch = input.charAt(i);
+            if (ch >= '\u06F0' && ch <= '\u06F9') {
+                sb.append((char) ('0' + (ch - '\u06F0')));
+            } else if (ch >= '\u0660' && ch <= '\u0669') {
+                sb.append((char) ('0' + (ch - '\u0660')));
+            } else {
+                sb.append(ch);
+            }
+        }
+        return sb.toString();
     }
 }

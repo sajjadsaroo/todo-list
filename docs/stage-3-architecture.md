@@ -37,7 +37,7 @@
 2. **OCP (باز برای توسعه، بسته برای تغییر):** جایگزینی ذخیره‌سازی درون‌حافظه‌ای با پایگاه‌داده SQL یا تغییر الگوریتم هش رمز (مثلاً به Argon2 یا BCrypt) صرفاً با افزودن پیاده‌سازی جدید برای واسط‌های `Repository` یا `PasswordEncoder` انجام می‌شود و نیازی به ویرایش کلاس‌های سرویس نیست.
 3. **LSP (جایگزینی لیسکوف):** تمام پیاده‌سازی‌های `UserRepository`، `TaskListRepository`، `TaskRepository` و `PasswordEncoder` از همان قرارداد رفتاری پیروی می‌کنند (مثلاً در `ServiceUnitTest` پیاده‌سازی جایگزین `UserRepository` و `PasswordEncoder` بدون تغییر در `DefaultAuthService` جایگزین شده است).
 4. **ISP (تفکیک واسط‌ها):** به‌جای یک واسط بزرگ عمومی، واسط‌های کوچک و تخصصی `AuthService`، `TaskListService`، `TaskService`، `SessionManager`، `PasswordEncoder`، `UserRepository`، `TaskListRepository` و `TaskRepository` تعریف شده‌اند تا هر کلاس تنها به متدهای موردنیاز خود وابسته باشد.
-5. **DIP (وارونگی وابستگی):** ماژول‌های سطح بالا (`DefaultAuthService`, `DefaultTaskListService`, `DefaultTaskService` و هندلرهای CLI) تنها به انتزاعات وابسته‌اند و تمام پیاده‌سازی‌های عینی فقط در `ApplicationBootstrap` به آن‌ها تزریق می‌شوند.
+5. **DIP (وارونگی وابستگی):** سرویس‌ها تنها به واسط‌های مخزن، امنیت و نشست، و هندلرهای CLI تنها به واسط‌های سرویس وابسته‌اند و پیاده‌سازی‌های عینی صرفاً در `ApplicationBootstrap` از طریق سازنده تزریق می‌شوند.
 
 ## ۴. قرارداد واسط‌های مخزن و تمایز نتیجه خالی از خطا
 

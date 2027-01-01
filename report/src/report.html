@@ -665,7 +665,7 @@
     <div class="solid-card"><strong>OCP (باز برای توسعه، بسته برای تغییر):</strong> تعویض ذخیره‌سازی درون‌حافظه‌ای با پایگاه‌داده SQL یا تغییر الگوریتم هش رمز صرفاً با افزودن پیاده‌سازی جدید برای واسط‌های <code>Repository</code> یا <code>PasswordEncoder</code> بدون تغییر در سرویس‌ها انجام می‌شود.</div>
     <div class="solid-card"><strong>LSP (جایگزینی لیسکوف):</strong> هر پیاده‌سازی جایگزین از <code>UserRepository</code>، <code>TaskListRepository</code>، <code>TaskRepository</code> یا <code>PasswordEncoder</code> همان قرارداد مستند را رعایت می‌کند (اثبات‌شده در <code>ServiceUnitTest</code> با تزریق پیاده‌سازی جایگزین).</div>
     <div class="solid-card"><strong>ISP (تفکیک واسط‌ها):</strong> به‌جای یک واسط بزرگ عمومی، هشت واسط کوچک و تخصصی شامل سه سرویس، سه مخزن، <code>SessionManager</code> و <code>PasswordEncoder</code> تعریف شده است.</div>
-    <div class="solid-card"><strong>DIP (وارونگی وابستگی):</strong> کلاس‌های سطح بالا (سرویس‌ها و هندلرهای CLI) تنها به انتزاعات وابسته‌اند و تمامی پیاده‌سازی‌های عینی فقط در <code>ApplicationBootstrap</code> از طریق سازنده تزریق می‌شوند.</div>
+    <div class="solid-card"><strong>DIP (وارونگی وابستگی):</strong> سرویس‌ها تنها به واسط‌های مخزن، امنیت و نشست، و هندلرهای CLI تنها به واسط‌های سرویس وابسته‌اند و پیاده‌سازی‌های عینی صرفاً در <code>ApplicationBootstrap</code> از طریق سازنده تزریق می‌شوند.</div>
   </div>
 </section>
 
@@ -765,10 +765,8 @@
 <section class="page-break">
   <h1 class="sec-title">بخش ۶ — نتایج بررسی و مقایسه رفتار پیش و پس از بازطراحی</h1>
   <p>
-    برای اثبات اینکه بازطراحی معماری در مرحله ۳ هیچ تغییری در رفتار عملکردی سامانه ایجاد نکرده است،
-    <strong>دقیقاً همان ۱۱ تست رفتاری (<code>BehaviorAcceptanceTest</code>)</strong> که روی نسخه اولیه (مرحله ۲) اجرا شده بود،
-    بدون کاهش هیچ‌یک از شروط پذیرش روی <code>ApplicationBootstrap</code> (مرحله ۳) دوباره اجرا شد و ۴ تست جدید
-    برای راستی‌آزمایی قرارداد مخازن و جایگزینی‌پذیری سرویس‌ها اضافه گردید.
+    برای اثبات حفظ کامل رفتار، همان مجموعه تست‌های رفتاری (<code>BehaviorAcceptanceTest</code>) پس از بازطراحی
+    اجرا شد و با افزودن تست‌های موارد مرزی، مدل دامنه، قرارداد مخزن و واحد هر ۳ سرویس، مجموعاً ۱۸ تست پاس گردید:
   </p>
 
   <div class="metrics">
@@ -777,20 +775,20 @@
       <div class="metric-lbl">خط مبنا (مرحله ۲)</div>
     </div>
     <div class="metric-card">
-      <div class="metric-val">15 / 15</div>
-      <div class="metric-lbl">تست‌های نهایی (مرحله ۳)</div>
+      <div class="metric-val">18 / 18</div>
+      <div class="metric-lbl">تست‌های نهایی (پس از رفع موارد مرزی)</div>
     </div>
     <div class="metric-card">
       <div class="metric-val">3 / 3</div>
       <div class="metric-lbl">تست قرارداد مخزن و کپی تدافعی</div>
     </div>
     <div class="metric-card">
-      <div class="metric-val">1 / 1</div>
-      <div class="metric-lbl">تست واحد سرویس (LSP/DIP)</div>
+      <div class="metric-val">3 / 3</div>
+      <div class="metric-lbl">تست واحد سرویس (هر ۳ سرویس)</div>
     </div>
   </div>
 
-  <table class="data-table allow-break" style="font-size: 7.9pt; line-height: 1.38;">
+  <table class="data-table allow-break" style="font-size: 7.4pt; line-height: 1.26;">
     <thead>
       <tr>
         <th style="width: 11%;">داستان</th>
@@ -812,14 +810,15 @@
       <tr><td><strong>US10</strong></td><td><code>us10_changeStatusAndPendingCount</code></td><td><span class="badge-pass">قبول</span></td><td><span class="badge-pass">قبول</span></td><td>رد وضعیت تکراری و به‌روزرسانی دقیق شمارنده US5 حفظ شد.</td></tr>
       <tr><td><strong>US11/CLI</strong></td><td><code>us11_cliConfirmationAndExactLabels</code></td><td><span class="badge-pass">قبول</span></td><td><span class="badge-pass">قبول</span></td><td>تایید/انصراف حذف، نمایش «بدون مهلت» و عدم پرسش برای شناسه ناموجود حفظ شد.</td></tr>
       <tr><td><strong>US12</strong></td><td><code>us12_overdueTasksAcrossListsSorted</code></td><td><span class="badge-pass">قبول</span></td><td><span class="badge-pass">قبول</span></td><td>فیلتر عقب‌افتاده‌های انجام‌نشده، نمایش نام فهرست و مرتب‌سازی مهلت/شناسه حفظ شد.</td></tr>
+      <tr><td><strong>مدل دامنه</strong></td><td><code>domainModels_enforceLengthInvariantsDirectly</code></td><td>—</td><td><span class="badge-pass">قبول</span></td><td>اعمال مستقیم طول نام فهرست (۱..۴۰) و عنوان کار (۱..۸۰) داخل مدل‌ها و اتمیک بودن <code>Task.edit</code> تایید شد.</td></tr>
       <tr><td><strong>قرارداد مخزن</strong></td><td><code>RepositoryContractTest</code> (۳ تست)</td><td>—</td><td><span class="badge-pass">قبول</span></td><td>تمایز <code>Optional.empty()</code>/لیست خالی از <code>DataAccessException</code> و کپی تدافعی تایید شد.</td></tr>
-      <tr><td><strong>واحد سرویس</strong></td><td><code>ServiceUnitTest</code> (۱ تست)</td><td>—</td><td><span class="badge-pass">قبول</span></td><td>انتشار شفاف <code>DataAccessException</code> و جایگزینی‌پذیری (LSP/DIP) تایید شد.</td></tr>
+      <tr><td><strong>واحد سرویس</strong></td><td><code>ServiceUnitTest</code> (۳ تست)</td><td>—</td><td><span class="badge-pass">قبول</span></td><td>انتشار شفاف <code>DataAccessException</code> در هر ۳ سرویس و جایگزینی‌پذیری (LSP/DIP) تایید شد.</td></tr>
     </tbody>
   </table>
 
-  <div class="callout success">
-    <strong>خروجی نهایی ساخت Maven (مرحله ۳):</strong> دستور <code>mvn clean test package</code> روی ۳۷ کلاس اصلی و ۳ کلاس تست
-    در مدت <strong>4.093 ثانیه</strong> با وضعیت <code>BUILD SUCCESS</code> خاتمه یافت و فایل اجرایی
+  <div class="callout success" style="margin: 5px 0 0 0; padding: 6px 10px; font-size: 8.4pt;">
+    <strong>خروجی نهایی ساخت Maven:</strong> دستور <code>mvn clean test package</code> روی ۳۷ کلاس اصلی و ۳ کلاس تست (۱۸ تست)
+    در مدت <strong>3.164 ثانیه</strong> با وضعیت <code>BUILD SUCCESS</code> خاتمه یافت و فایل اجرایی
     <code>target/todo-list-1.0.0.jar</code> تولید شد.
   </div>
 
@@ -847,8 +846,9 @@
       <tr><td><code>stage-3-architecture-refactor</code></td><td><code>develop</code></td><td>PR #3 — معماری لایه‌ای، SOLID، قرارداد مخازن، ۱۵ تست و مقایسه رفتار</td></tr>
       <tr><td><code>stage-4-uml-diagrams</code></td><td><code>develop</code></td><td>PR #4 — ۶ نمودار UML نهایی (کلاس، شیء، فعالیت، کامپوننت، استقرار و توالی)</td></tr>
       <tr><td><code>stage-6-docs-and-report</code></td><td><code>develop</code></td><td>PR #5 — فایل <code>README.md</code> کامل و گزارش PDF فارسی با فونت IRANSans</td></tr>
-      <tr><td><code>docs-domain-stories-redesign</code></td><td><code>develop</code></td><td>بازطراحی ۲۴ داستان دامنه مستقل به سبک <code>egon.io</code> با فایل‌های <code>htmls/</code> و <code>pngs/</code> (ثبت‌شده به‌صورت محلی)</td></tr>
-      <tr><td><code>develop</code></td><td><code>main</code></td><td>ادغام نسخه نهایی پروژه میان‌ترم در شاخه اصلی <code>main</code></td></tr>
+      <tr><td><code>docs-domain-stories-redesign</code></td><td><code>develop</code></td><td>PR #7 — بازطراحی ۲۴ داستان دامنه مستقل به سبک <code>egon.io</code> (فایل‌های <code>htmls/</code> و <code>pngs/</code>)</td></tr>
+      <tr><td><code>fix-review-edge-cases</code></td><td><code>develop</code></td><td>PR #8 — افزودن <code>.gitattributes</code>، رفع موارد مرزی، invariants و تکمیل ۱۸ تست</td></tr>
+      <tr><td><code>develop</code></td><td><code>main</code></td><td>PR #9 — ادغام نسخه نهایی پروژه میان‌ترم در شاخه اصلی <code>main</code></td></tr>
     </tbody>
   </table>
 

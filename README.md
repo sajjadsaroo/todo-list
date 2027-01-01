@@ -73,9 +73,9 @@ java -Dfile.encoding=UTF-8 -jar target/todo-list-1.0.0.jar
 │   │       ├── model/                             # User، TaskList، Task، DueDate، Priority، TaskStatus و recordها
 │   │       └── exception/                         # استثناهای دامنه و DataAccessException
 │   └── test/java/ir/aut/todo/
-│       ├── BehaviorAcceptanceTest.java            # ۱۱ تست رفتاری برای پوشش تمام US1 تا US12
+│       ├── BehaviorAcceptanceTest.java            # ۱۲ تست رفتاری (پوشش US1 تا US12، کبیسه، ارقام فارسی و invariants)
 │       ├── RepositoryContractTest.java            # ۳ تست قرارداد مخزن (تمایز خالی از خطا + کپی تدافعی)
-│       └── ServiceUnitTest.java                   # ۱ تست واحد سرویس (LSP / DIP و انتشار خطای مخزن)
+│       └── ServiceUnitTest.java                   # ۳ تست واحد سرویس (LSP / DIP و انتشار خطای مخزن در هر ۳ سرویس)
 ├── diagrams/
 │   ├── domain-stories/                            # ۲۴ داستان دامنه مستقل به سبک egon.io
 │   │   ├── index.html                             # صفحه فهرست تعاملی برای جلسه ارائه
@@ -119,5 +119,7 @@ java -Dfile.encoding=UTF-8 -jar target/todo-list-1.0.0.jar
   3. `stage-3-architecture-refactor` ← ادغام در `develop`
   4. `stage-4-uml-diagrams` ← ادغام در `develop`
   5. `stage-6-docs-and-report` ← ادغام در `develop`
-  6. `docs-domain-stories-redesign` ← بازطراحی ۲۴ داستان دامنه به سبک `egon.io` با کامیت‌های مجزا و محلی
+  6. `docs-domain-stories-redesign` ← بازطراحی ۲۴ داستان دامنه به سبک `egon.io` (ادغام با PR #7 در `develop`)
+  7. `fix-review-edge-cases` ← رفع موارد مرزی، `.gitattributes`، invariants و تکمیل ۱۸ تست (ادغام با PR #8 در `develop`)
+  8. نسخه نهایی از `develop` با PR #9 در `main` ادغام می‌شود.
 - تمام پیام‌های کامیت انگلیسی، با فعل امری، حداکثر ۷۲ نویسه و مطابق قالب `<type>: <short summary>` ثبت شده‌اند (`init | feat | fix | style | refactor | docs | test | chore`).
