@@ -12,7 +12,7 @@ skinparam ArtifactBorderColor #1E40AF
 skinparam DatabaseBackgroundColor #FEF3C7
 skinparam DatabaseBorderColor #B45309
 
-title Deployment Diagram - Daily Task Manager (To Do List)
+title Deployment Diagram - To Do List
 
 node "User Workstation" <<device>> {
     node "Terminal / Standard Console" <<environment>> {

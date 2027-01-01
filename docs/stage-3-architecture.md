@@ -1,46 +1,42 @@
-# مرحله ۳ — بازطراحی، معماری لایه‌ای و اصول SOLID
+# مرحله ۳: بازطراحی و معماری لایه‌ای
 
-## ۱. معماری لایه‌ای (Layered Architecture)
+## ۱. ساختار لایه‌ها
 
-پس از ثبت نسخه اولیه در مرحله ۲، ساختار پروژه به لایه‌های مستقل با جهت وابستگی یک‌طرفه بازطراحی شد:
+پروژه با جهت وابستگی `cli -> service -> repository (+ security, domain)` بازطراحی شد:
 
-`cli -> service -> repository (+ security, domain)`
+- `ir.aut.todo.cli`: خواندن ورودی و چاپ خروجی (`ConsoleIo`، `ConsoleUi`، `AuthCliHandler`، `TaskListCliHandler`، `TaskCliHandler`). تنها از طریق واسط‌های سرویس با داده‌ها کار می‌کند.
+- `ir.aut.todo.service`: منطق اصلی برنامه، بررسی نشست و مالکیت (`AuthService`/`DefaultAuthService`، `TaskListService`/`DefaultTaskListService`، `TaskService`/`DefaultTaskService`، `SessionManager`/`InMemorySessionManager`). وابستگی‌ها از طریق سازنده تزریق می‌شوند.
+- `ir.aut.todo.repository`: واسط‌های `UserRepository`، `TaskListRepository` و `TaskRepository` با Javadoc مشخص که نبود نتیجه را از `DataAccessException` جدا می‌کند.
+- `ir.aut.todo.repository.memory`: پیاده‌سازی درون‌حافظه‌ای مخازن با کپی تدافعی.
+- `ir.aut.todo.security`: واسط `PasswordEncoder` و پیاده‌سازی `Pbkdf2PasswordEncoder`.
+- `ir.aut.todo.domain`: مدل‌ها، اشیای مقداری و استثناها.
+- `ir.aut.todo.bootstrap`: سیم‌کشی وابستگی‌ها در `ApplicationBootstrap` و شروع برنامه در `Main`.
 
-- **`ir.aut.todo.cli`:** تعامل با کاربر، دریافت و تبدیل ورودی‌های متنی، نمایش پیام‌ها و مسیریابی منو (`ConsoleUi`, `ConsoleIo`, `AuthCliHandler`, `TaskListCliHandler`, `TaskCliHandler`). هیچ دسترسی مستقیمی به مخازن یا ساختارهای ذخیره‌سازی ندارد.
-- **`ir.aut.todo.service`:** اجرای منطق کسب‌وکار، اعتبارسنجی قواعد، بررسی نشست فعال و مالکیت داده‌ها (`AuthService`/`DefaultAuthService`, `TaskListService`/`DefaultTaskListService`, `TaskService`/`DefaultTaskService`, `SessionManager`/`InMemorySessionManager`). تمام وابستگی‌های مخزن از طریق **سازنده (Constructor Injection)** و با استفاده از واسط‌ها تزریق می‌شوند.
-- **`ir.aut.todo.repository`:** واسط‌های قراردادی دسترسی به داده‌ها (`UserRepository`, `TaskListRepository`, `TaskRepository`) همراه با مستندات کامل Javadoc که نتیجه جست‌وجوی خالی (`Optional.empty()` / لیست خالی / `0`) را صریحاً از خطای دسترسی به داده‌ها (`DataAccessException`) متمایز می‌کنند.
-- **`ir.aut.todo.repository.memory`:** پیاده‌سازی درون‌حافظه‌ای هر سه واسط (`InMemoryUserRepository`, `InMemoryTaskListRepository`, `InMemoryTaskRepository`) با کپی تدافعی (Defensive Copy) برای حفظ یکپارچگی داده‌ها.
-- **`ir.aut.todo.security`:** انتزاع و پیاده‌سازی هش رمز عبور (`PasswordEncoder`, `Pbkdf2PasswordEncoder`).
-- **`ir.aut.todo.domain.model` و `ir.aut.todo.domain.exception`:** مدل‌ها، اشیای مقداری و استثناهای دامنه (`DomainException`, `ValidationException`, `NotFoundException`, `UnauthorizedException`, `BusinessRuleException`, `DataAccessException`).
-- **`ir.aut.todo.bootstrap`:** نقطه ترکیب وابستگی‌ها (Composition Root) در `ApplicationBootstrap` و نقطه شروع در `Main`.
+## ۲. مسئولیت لایه‌ها برای ۱۲ داستان کاربری
 
-## ۲. ماتریس مسئولیت‌های CLI، Service و Repository برای ۱۲ داستان کاربری
-
-| داستان | مسئولیت `CLI` | مسئولیت `Service` | مسئولیت `Repository` |
+| داستان | CLI | Service | Repository |
 | --- | --- | --- | --- |
-| US1 — ثبت‌نام | دریافت نام کاربری و رمز عبور، نمایش شناسه یا پیام خطا | حذف فاصله ابتدا/انتها، کنترل الزامی بودن و طول رمز (>=8)، کنترل یکتایی، هش رمز با `PasswordEncoder` | `UserRepository.existsByUsername`, `UserRepository.save` |
-| US2 — ورود | دریافت نام کاربری و رمز، نمایش خوش‌آمد یا خطا | اعتبارسنجی غیرخالی بودن، یافتن کاربر، تطبیق هش، شروع نشست در `SessionManager` (در خطا نشست خالی می‌ماند) | `UserRepository.findByUsername` |
-| US3 — خروج | فراخوانی خروج و نمایش پیام تایید | پاک‌سازی نشست کاربر در `SessionManager` (باعث رد عملیات US4–US12 می‌شود) | ندارد |
-| US4 — ایجاد فهرست | دریافت نام فهرست و نمایش شناسه/نام | احراز نشست، کنترل طول 1..40 پس از `trim`، کنترل یکتایی برای کاربر | `TaskListRepository.findByOwnerIdAndName`, `TaskListRepository.save` |
-| US5 — مشاهده فهرست‌ها | نمایش جدول/فهرست خلاصه یا پیام «هیچ فهرستی ثبت نشده است» | احراز نشست، دریافت فهرست‌های کاربر و محاسبه تعداد کارهای انجام‌نشده | `TaskListRepository.findByOwnerId`, `TaskRepository.countByListIdAndStatus` |
-| US6 — حذف فهرست | دریافت شناسه فهرست و نمایش نتیجه یا دلیل رد | احراز نشست، کنترل وجود/مالکیت («مورد یافت نشد»)، بررسی صفر بودن **کل** کارها (حتی انجام‌شده‌ها) | `TaskListRepository.findById`, `TaskRepository.countByListId`, `TaskRepository.countByListIdAndStatus`, `TaskListRepository.deleteById` |
-| US7 — افزودن کار | دریافت شناسه فهرست، عنوان، اولویت و مهلت اختیاری | احراز نشست، کنترل مالکیت فهرست، اعتبارسنجی عنوان 1..80، اولویت و مهلت میلادی معتبر >= امروز | `TaskListRepository.findById`, `TaskRepository.save` |
-| US8 — مشاهده کارهای فهرست | دریافت شناسه، نمایش «بدون مهلت» برای مهلت خالی یا پیام فهرست خالی | احراز نشست، کنترل مالکیت فهرست، بازگرداندن کارهای فهرست به‌ترتیب شناسه | `TaskListRepository.findById`, `TaskRepository.findByListId` |
-| US9 — ویرایش کار | دریافت شناسه کار و مقادیر جدید (خالی یا `-` برای حذف مهلت) | احراز نشست، کنترل مالکیت، کنترل وضعیت `PENDING`، اعتبارسنجی کامل پیش از تغییر (اتمیک) | `TaskRepository.findById`, `TaskListRepository.findById`, `TaskRepository.save` |
-| US10 — تغییر وضعیت کار | دریافت شناسه کار و وضعیت جدید، نمایش وضعیت به‌روز | احراز نشست، کنترل مالکیت، رد ثبت وضعیت فعلی، ذخیره تغییر | `TaskRepository.findById`, `TaskListRepository.findById`, `TaskRepository.save` |
-| US11 — حذف کار | دریافت شناسه، **پرسش تایید پس از اطمینان از وجود/مالکیت**، انصراف یا حذف | احراز نشست، کنترل وجود/مالکیت در `getOwnedTask` و `deleteTask` | `TaskRepository.findById`, `TaskListRepository.findById`, `TaskRepository.deleteById` |
-| US12 — مشاهده کارهای عقب‌افتاده | نمایش کارهای عقب‌افتاده همراه با نام فهرست یا پیام خالی | احراز نشست، فیلتر `PENDING` و مهلت قبل از `LocalDate.now(clock)`، مرتب‌سازی مهلت سپس شناسه صعودی | `TaskListRepository.findByOwnerId`, `TaskRepository.findByListIds` |
+| ۱ — ثبت‌نام | دریافت نام کاربری و رمز، چاپ شناسه یا خطا | `trim` نام، بررسی خالی نبودن و طول رمز، کنترل یکتایی، هش رمز | `UserRepository.existsByUsername`، `save` |
+| ۲ — ورود | دریافت نام کاربری و رمز، چاپ نتیجه | تطبیق اعتبار و شروع نشست (در خطا نشست خالی می‌ماند) | `UserRepository.findByUsername` |
+| ۳ — خروج | اجرای خروج و چاپ پیام | پاک کردن نشست فعال | ندارد |
+| ۴ — ایجاد فهرست | دریافت نام فهرست | احراز نشست، اعتبارسنجی طول ۱..۴۰، یکتایی برای کاربر | `TaskListRepository.findByOwnerIdAndName`، `save` |
+| ۵ — مشاهده فهرست‌ها | چاپ خلاصه یا پیام خالی بودن | احراز نشست و شمارش کارهای انجام‌نشده | `TaskListRepository.findByOwnerId`، `TaskRepository.countByListIdAndStatus` |
+| ۶ — حذف فهرست | دریافت شناسه و چاپ نتیجه یا دلیل رد | احراز نشست، بررسی مالکیت و صفر بودن کل کارها (حتی انجام‌شده) | `TaskListRepository.findById`، `TaskRepository.countByListId`، `TaskRepository.countByListIdAndStatus`، `TaskListRepository.deleteById` |
+| ۷ — افزودن کار | دریافت شناسه فهرست، عنوان، اولویت و مهلت | احراز نشست، مالکیت، اعتبارسنجی عنوان ۱..۸۰، اولویت و مهلت میلادی >= امروز (رد `-`) | `TaskListRepository.findById`، `TaskRepository.save` |
+| ۸ — مشاهده کارهای فهرست | دریافت شناسه و نمایش «بدون مهلت» برای مهلت خالی | احراز نشست، مالکیت و بازیابی کارها | `TaskListRepository.findById`، `TaskRepository.findByListId` |
+| ۹ — ویرایش کار | دریافت شناسه و مقادیر جدید (`-` یا خالی برای حذف مهلت) | احراز نشست، مالکیت، کنترل وضعیت `PENDING` و اعتبارسنجی کامل پیش از تغییر | `TaskRepository.findById`، `TaskListRepository.findById`، `TaskRepository.save` |
+| ۱۰ — تغییر وضعیت | دریافت شناسه و وضعیت جدید | احراز نشست، مالکیت، رد ثبت وضعیت فعلی | `TaskRepository.findById`، `TaskListRepository.findById`، `TaskRepository.save` |
+| ۱۱ — حذف کار | دریافت شناسه و پرسش تأیید پس از احراز مالکیت | احراز نشست و بررسی مالکیت در `getOwnedTask` و `deleteTask` | `TaskRepository.findById`، `TaskListRepository.findById`، `TaskRepository.deleteById` |
+| ۱۲ — کارهای عقب‌افتاده | چاپ فهرست همراه با نام فهرست یا پیام خالی بودن | فیلتر `PENDING` با مهلت قبل از `LocalDate.now(clock)` و مرتب‌سازی مهلت سپس شناسه | `TaskListRepository.findByOwnerId`، `TaskRepository.findByListIds` |
 
-## ۳. تحلیل تحقق پنج اصل SOLID
+## ۳. اصول SOLID در کد
 
-1. **SRP (تک‌مسئولیتی):** کلاس `ConsoleUi` یکپارچه مرحله ۲ به `ConsoleIo`، `AuthCliHandler`، `TaskListCliHandler`، `TaskCliHandler` و مسیریاب `ConsoleUi` شکسته شد. هش رمز به `Pbkdf2PasswordEncoder`، مدیریت نشست به `InMemorySessionManager` و ذخیره‌سازی به سه مخزن مجزا منتقل شد.
-2. **OCP (باز برای توسعه، بسته برای تغییر):** جایگزینی ذخیره‌سازی درون‌حافظه‌ای با پایگاه‌داده SQL یا تغییر الگوریتم هش رمز (مثلاً به Argon2 یا BCrypt) صرفاً با افزودن پیاده‌سازی جدید برای واسط‌های `Repository` یا `PasswordEncoder` انجام می‌شود و نیازی به ویرایش کلاس‌های سرویس نیست.
-3. **LSP (جایگزینی لیسکوف):** تمام پیاده‌سازی‌های `UserRepository`، `TaskListRepository`، `TaskRepository` و `PasswordEncoder` از همان قرارداد رفتاری پیروی می‌کنند (مثلاً در `ServiceUnitTest` پیاده‌سازی جایگزین `UserRepository` و `PasswordEncoder` بدون تغییر در `DefaultAuthService` جایگزین شده است).
-4. **ISP (تفکیک واسط‌ها):** به‌جای یک واسط بزرگ عمومی، واسط‌های کوچک و تخصصی `AuthService`، `TaskListService`، `TaskService`، `SessionManager`، `PasswordEncoder`، `UserRepository`، `TaskListRepository` و `TaskRepository` تعریف شده‌اند تا هر کلاس تنها به متدهای موردنیاز خود وابسته باشد.
-5. **DIP (وارونگی وابستگی):** سرویس‌ها تنها به واسط‌های مخزن، امنیت و نشست، و هندلرهای CLI تنها به واسط‌های سرویس وابسته‌اند و پیاده‌سازی‌های عینی صرفاً در `ApplicationBootstrap` از طریق سازنده تزریق می‌شوند.
+1. **SRP:** جدا شدن وظایف CLI به `ConsoleIo` و سه هندلر، جدا شدن هش رمز به `Pbkdf2PasswordEncoder`، مدیریت نشست به `InMemorySessionManager` و ذخیره‌سازی به سه مخزن مجزا.
+2. **OCP:** تغییر نوع ذخیره‌سازی یا الگوریتم هش با افزودن پیاده‌سازی جدید برای واسط‌های مخزن یا `PasswordEncoder` بدون تغییر در سرویس‌ها انجام می‌شود.
+3. **LSP:** پیاده‌سازی‌های جایگزین در تست واحد سرویس بدون تغییر رفتار قرارداد با پیاده‌سازی‌های اصلی جابه‌جا می‌شوند.
+4. **ISP:** واسط‌های کوچک و جداگانه برای سرویس‌ها، مخازن، `SessionManager` و `PasswordEncoder`.
+5. **DIP:** سرویس‌ها تنها به واسط‌های مخزن، امنیت و نشست، و هندلرهای CLI تنها به واسط‌های سرویس وابسته‌اند و پیاده‌سازی‌های عینی صرفاً در `ApplicationBootstrap` از طریق سازنده تزریق می‌شوند.
 
-## ۴. قرارداد واسط‌های مخزن و تمایز نتیجه خالی از خطا
+## ۴. قرارداد مخازن
 
-- **`UserRepository`:** متدهای `findById` و `findByUsername` در صورت نبود کاربر `Optional.empty()` و `existsByUsername` مقدار `false` برمی‌گردانند؛ تنها در صورت ورودی نامعتبر ذخیره‌سازی/جست‌وجو یا خطای مخزن `DataAccessException` پرتاب می‌شود.
-- **`TaskListRepository`:** متدهای `findById` و `findByOwnerIdAndName` در صورت نبود رکورد `Optional.empty()`، متد `findByOwnerId` لیست خالی، و `deleteById` مقدار `false` برمی‌گردانند؛ خطای دسترسی یا ورودی `null`/خالی `DataAccessException` تولید می‌کند.
-- **`TaskRepository`:** متد `findById` مقدار `Optional.empty()`، متدهای `findByListId` و `findByListIds` لیست خالی، متدهای شمارش مقدار `0`، و `deleteById` مقدار `false` برمی‌گردانند؛ خطای دسترسی یا آرگومان نامعتبر (از جمله عنصر `null` در مجموعه شناسه‌ها) با `DataAccessException` گزارش می‌شود.
+در هر سه واسط `UserRepository`، `TaskListRepository` و `TaskRepository`، نبود رکورد با `Optional.empty()`، `List` خالی، `0` یا `false` برگردانده می‌شود و تنها خطای دسترسی یا ورودی نامعتبر مخزن باعث پرتاب `DataAccessException` می‌شود.

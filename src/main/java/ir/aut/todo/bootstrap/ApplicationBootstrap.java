@@ -26,9 +26,6 @@ import java.io.InputStream;
 import java.io.PrintStream;
 import java.time.Clock;
 
-/**
- * Composition root wiring repositories, security components, services, and CLI handlers.
- */
 public class ApplicationBootstrap {
     private final AuthService authService;
     private final TaskListService taskListService;

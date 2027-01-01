@@ -9,9 +9,6 @@ import ir.aut.todo.security.PasswordEncoder;
 import java.util.Objects;
 import java.util.Optional;
 
-/**
- * Default implementation of {@link AuthService} using constructor injection.
- */
 public class DefaultAuthService implements AuthService {
     private static final int MIN_PASSWORD_LENGTH = 8;
 

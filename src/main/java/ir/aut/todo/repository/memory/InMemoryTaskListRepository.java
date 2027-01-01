@@ -11,9 +11,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 
-/**
- * In-memory implementation of {@link TaskListRepository}.
- */
 public class InMemoryTaskListRepository implements TaskListRepository {
     private final Map<Long, TaskList> store = new LinkedHashMap<>();
     private final AtomicLong idSequence = new AtomicLong(1);

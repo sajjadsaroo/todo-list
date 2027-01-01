@@ -1,9 +1,7 @@
 package ir.aut.todo.domain.exception;
 
 /**
- * Thrown when an underlying persistence/storage operation fails.
- * Explicitly distinguishes data-access failures from empty search results
- * (such as {@code Optional.empty()} or an empty {@code List}).
+ * Thrown when a repository operation fails (distinct from empty query results).
  */
 public class DataAccessException extends DomainException {
     public DataAccessException(String message) {

@@ -5,9 +5,6 @@ import ir.aut.todo.service.AuthService;
 
 import java.util.Objects;
 
-/**
- * CLI handler for account operations (US1-US3).
- */
 public class AuthCliHandler {
     private final AuthService authService;
     private final ConsoleIo io;

@@ -5,9 +5,6 @@ import ir.aut.todo.domain.model.TaskListSummary;
 
 import java.util.List;
 
-/**
- * Application service contract for task list management (US4-US6).
- */
 public interface TaskListService {
     TaskList createList(String rawName);
 

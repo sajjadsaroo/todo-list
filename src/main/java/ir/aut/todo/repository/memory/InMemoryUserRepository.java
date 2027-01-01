@@ -9,9 +9,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 
-/**
- * In-memory implementation of {@link UserRepository}.
- */
 public class InMemoryUserRepository implements UserRepository {
     private final Map<Long, User> store = new LinkedHashMap<>();
     private final AtomicLong idSequence = new AtomicLong(1);

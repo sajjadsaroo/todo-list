@@ -7,9 +7,6 @@ import ir.aut.todo.service.TaskListService;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * CLI handler for task list operations (US4-US6).
- */
 public class TaskListCliHandler {
     private final TaskListService taskListService;
     private final ConsoleIo io;

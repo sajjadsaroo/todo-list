@@ -10,7 +10,7 @@
     <packaging>jar</packaging>
 
     <name>Daily Task Manager (To Do List)</name>
-    <description>Amirkabir University of Technology - Software Design Principles Practical Midterm</description>
+    <description>CLI daily task manager in Java with in-memory storage</description>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

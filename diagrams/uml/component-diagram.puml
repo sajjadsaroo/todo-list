@@ -75,6 +75,8 @@ BootstrapComp ..> TaskSvc : wires
 BootstrapComp ..> UserRepo : wires
 BootstrapComp ..> ListRepo : wires
 BootstrapComp ..> TaskRepo : wires
+BootstrapComp ..> Session : wires
+BootstrapComp ..> PwdImpl : wires
 
 ConsoleUi --> AuthCli
 ConsoleUi --> ListCli

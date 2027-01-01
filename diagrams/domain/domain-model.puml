@@ -14,7 +14,7 @@ skinparam EnumBorderColor #A16207
 skinparam ArrowColor #334155
 skinparam ArrowFontSize 11
 
-title Domain Model - Daily Task Manager (To Do List)
+title Domain Model - To Do List
 
 class User <<Entity>> {
     - id: Long
@@ -83,13 +83,6 @@ TaskList "1" *-- "0..*" Task : contains >
 Task "0..*" --> "1" Priority : has >
 Task "0..*" --> "1" TaskStatus : has >
 Task "0..*" --> "0..1" DueDate : scheduled for >
-
-note bottom of User
-  Abstraction decision:
-  Password hashing algorithm, salt,
-  and encoding utilities are intentionally
-  excluded from the domain model.
-end note
 
 note right of TaskList
   Business invariants:
