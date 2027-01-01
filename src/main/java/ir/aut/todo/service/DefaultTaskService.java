@@ -21,9 +21,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-/**
- * Default implementation of {@link TaskService} using constructor injection.
- */
 public class DefaultTaskService implements TaskService {
     private final TaskRepository taskRepository;
     private final TaskListRepository taskListRepository;
@@ -64,7 +61,6 @@ public class DefaultTaskService implements TaskService {
             throw new BusinessRuleException("فقط کارهای انجام‌نشده قابل ویرایش هستند.");
         }
 
-        // Strict atomic validation: validate every new value before mutating or persisting.
         String newTitle = Task.validateTitle(rawTitle);
         Priority newPriority = Priority.parse(rawPriority);
         DueDate newDueDate = parseAndValidateDueDate(rawDueDate, true);

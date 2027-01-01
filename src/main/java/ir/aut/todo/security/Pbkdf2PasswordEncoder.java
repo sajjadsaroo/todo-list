@@ -8,9 +8,6 @@ import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.Objects;
 
-/**
- * PBKDF2-HMAC-SHA256 implementation of {@link PasswordEncoder} using JDK standard crypto APIs.
- */
 public class Pbkdf2PasswordEncoder implements PasswordEncoder {
     private static final int DEFAULT_ITERATIONS = 65_536;
     private static final int SALT_BYTES = 16;

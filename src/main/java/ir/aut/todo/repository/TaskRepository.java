@@ -9,11 +9,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Persistence contract for {@link Task} entities.
- *
- * <p><strong>Contract Guarantee:</strong> Missing records or empty query matches
- * return {@link Optional#empty()}, an empty {@link List}, or {@code 0}. Only invalid
- * access arguments or underlying storage errors raise {@link DataAccessException}.</p>
+ * Repository contract for {@link Task}.
+ * Missing records return {@link Optional#empty()}, an empty {@link List}, or {@code 0};
+ * storage failures and invalid arguments throw {@link DataAccessException}.
  */
 public interface TaskRepository {
 

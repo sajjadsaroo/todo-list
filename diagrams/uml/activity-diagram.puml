@@ -11,7 +11,7 @@ skinparam ActivityDiamondBorderColor #A16207
 skinparam SwimlaneBorderColor #64748B
 skinparam SwimlaneTitleFontSize 13
 
-title Activity Diagram - Edit Task (US9) with Atomic Validation
+title Activity Diagram - Edit Task
 
 |CLI (TaskCliHandler)|
 start
@@ -61,7 +61,7 @@ else (yes)
 endif
 
 |Service (DefaultTaskService)|
-:Validate ALL new values first:\n- trimmed title length 1..80\n- Priority.parse(newPriority)\n- DueDate.parseOptional >= today\n  (null allowed to remove dueDate);
+:Validate ALL new values first:\n- trimmed title length 1..80\n- Priority.parse(newPriority)\n- DueDate.parseOptionalAllowRemoval >= today\n  (null allowed to remove dueDate);
 
 if (All new fields valid?) then (no)
     :Throw ValidationException\n(NO field mutated - atomic rollback);

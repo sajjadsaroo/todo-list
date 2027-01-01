@@ -15,10 +15,6 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.HashSet;
 
-/**
- * In-memory implementation of {@link TaskRepository}.
- * Stores defensive copies so external mutation cannot bypass repository persistence.
- */
 public class InMemoryTaskRepository implements TaskRepository {
     private final Map<Long, Task> store = new LinkedHashMap<>();
     private final AtomicLong idSequence = new AtomicLong(1);

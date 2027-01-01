@@ -5,9 +5,6 @@ import ir.aut.todo.domain.model.Task;
 
 import java.util.List;
 
-/**
- * Application service contract for task management and overdue queries (US7-US12).
- */
 public interface TaskService {
     Task addTask(long listId, String rawTitle, String rawPriority, String rawDueDate);
 

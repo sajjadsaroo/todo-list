@@ -74,7 +74,6 @@ public class Task {
         if (!isEditable()) {
             throw new BusinessRuleException("فقط کارهای انجام‌نشده قابل ویرایش هستند.");
         }
-        // Validate all invariants before mutating any field to preserve atomicity.
         String validatedTitle = validateTitle(newTitle);
         Priority validatedPriority = Objects.requireNonNull(newPriority, "newPriority must not be null");
         this.title = validatedTitle;

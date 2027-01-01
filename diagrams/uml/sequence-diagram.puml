@@ -10,7 +10,7 @@ skinparam SequenceLifeLineBorderColor #64748B
 skinparam SequenceGroupBackgroundColor #F8FAFC
 skinparam SequenceGroupBorderColor #94A3B8
 
-title Sequence Diagram (Bonus) - Edit Task (US9)
+title Sequence Diagram - Edit Task
 
 actor User
 participant "TaskCliHandler" as CLI
