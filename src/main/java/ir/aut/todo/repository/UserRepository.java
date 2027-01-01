@@ -27,7 +27,7 @@ public interface UserRepository {
      *
      * @param id user identifier; must not be {@code null}
      * @return {@link Optional} containing the user, or {@link Optional#empty()} if no user exists with that ID
-     * @throws DataAccessException if {@code id} is {@code null} or storage fails (never for missing records)
+     * @throws DataAccessException if {@code id} is {@code null} or storage fails
      */
     Optional<User> findById(Long id) throws DataAccessException;
 

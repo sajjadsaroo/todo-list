@@ -391,7 +391,7 @@ class BehaviorAcceptanceTest {
 
     @Test
     @DisplayName("Domain invariants enforce list name and task title bounds directly in models")
-    void domainModels_enforceLengthInvariantsDirectly() {
+    void domainModelsEnforceLengthInvariantsDirectly() {
         assertThrows(ValidationException.class, () -> new TaskList(1L, 1L, "   "));
         assertThrows(ValidationException.class, () -> new TaskList(1L, 1L, "a".repeat(41)));
         assertThrows(ValidationException.class, () -> new Task(1L, 1L, "   ", Priority.LOW, null, TaskStatus.PENDING));
