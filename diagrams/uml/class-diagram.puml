@@ -31,6 +31,7 @@ package "ir.aut.todo.domain.model" {
         - id: Long
         - ownerId: Long
         - name: String
+        + {static} validateName(rawName: String): String
         + getId(): Long
         + getOwnerId(): Long
         + getName(): String
@@ -43,6 +44,7 @@ package "ir.aut.todo.domain.model" {
         - priority: Priority
         - dueDate: DueDate
         - status: TaskStatus
+        + {static} validateTitle(rawTitle: String): String
         + getId(): Long
         + getListId(): Long
         + getTitle(): String
@@ -58,6 +60,7 @@ package "ir.aut.todo.domain.model" {
     class DueDate {
         - date: LocalDate
         + {static} parseOptional(raw: String): DueDate
+        + {static} parseOptionalAllowRemoval(raw: String): DueDate
         + getDate(): LocalDate
         + isBefore(referenceDate: LocalDate): boolean
         + isValidForCreation(today: LocalDate): boolean
