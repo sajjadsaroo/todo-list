@@ -80,8 +80,8 @@ class BehaviorAcceptanceTest {
     }
 
     @Test
-    @DisplayName("US1: Register trims username, enforces uniqueness, requires 8+ char password, and stores hash")
-    void us1_registerRulesAndHashing() {
+    @DisplayName("Register trims username, enforces uniqueness, requires 8+ char password, and stores hash")
+    void registerRulesAndHashing() {
         MutableClock clock = new MutableClock(LocalDate.of(2027, 1, 10), ZONE);
         ApplicationBootstrap app = newApp(clock);
 
@@ -104,8 +104,8 @@ class BehaviorAcceptanceTest {
     }
 
     @Test
-    @DisplayName("US2: Login succeeds only with matching credentials and stays guest on error")
-    void us2_loginRules() {
+    @DisplayName("Login succeeds only with matching credentials and stays guest on error")
+    void loginRules() {
         MutableClock clock = new MutableClock(LocalDate.of(2027, 1, 10), ZONE);
         ApplicationBootstrap app = newApp(clock);
         app.authService().register("sajjad", "Secret123");
@@ -127,8 +127,8 @@ class BehaviorAcceptanceTest {
     }
 
     @Test
-    @DisplayName("US3: Logout blocks operations for US4 through US12 until re-login")
-    void us3_logoutBlocksProtectedOperations() {
+    @DisplayName("Logout blocks protected list and task operations until re-login")
+    void logoutBlocksProtectedOperations() {
         MutableClock clock = new MutableClock(LocalDate.of(2027, 1, 10), ZONE);
         ApplicationBootstrap app = newApp(clock);
         app.authService().register("sajjad", "Secret123");
@@ -151,8 +151,8 @@ class BehaviorAcceptanceTest {
     }
 
     @Test
-    @DisplayName("Shared US4-12: Missing or another user's ID returns exact not-found message without mutating data")
-    void shared_isolationAndExactNotFoundMessage() {
+    @DisplayName("Missing or another user's ID returns exact not-found message without mutating data")
+    void isolationAndExactNotFoundMessage() {
         MutableClock clock = new MutableClock(LocalDate.of(2027, 1, 10), ZONE);
         ApplicationBootstrap app = newApp(clock);
         app.authService().register("alice", "Password123");
@@ -188,8 +188,8 @@ class BehaviorAcceptanceTest {
     }
 
     @Test
-    @DisplayName("US4 & US5: List name length bounds, per-user uniqueness, and empty list counts")
-    void us4_us5_listCreationAndSummary() {
+    @DisplayName("List name length bounds, per-user uniqueness, and empty list counts")
+    void listCreationAndSummary() {
         MutableClock clock = new MutableClock(LocalDate.of(2027, 1, 10), ZONE);
         ApplicationBootstrap app = newApp(clock);
         app.authService().register("alice", "Password123");
@@ -220,8 +220,8 @@ class BehaviorAcceptanceTest {
     }
 
     @Test
-    @DisplayName("US6: Only empty lists can be deleted; even a single DONE task blocks deletion")
-    void us6_deleteListRejectsNonEmptyIncludingOnlyDoneTask() {
+    @DisplayName("Only empty lists can be deleted; even a single DONE task blocks deletion")
+    void deleteListRejectsNonEmptyIncludingOnlyDoneTask() {
         MutableClock clock = new MutableClock(LocalDate.of(2027, 1, 10), ZONE);
         ApplicationBootstrap app = newApp(clock);
         app.authService().register("sajjad", "Password123");
@@ -246,8 +246,8 @@ class BehaviorAcceptanceTest {
     }
 
     @Test
-    @DisplayName("US7 & US8: Task validation, duplicate titles allowed, optional due date, and strict Gregorian check")
-    void us7_us8_addAndViewTasks() {
+    @DisplayName("Task validation, duplicate titles allowed, optional due date, and strict Gregorian check")
+    void addAndViewTasks() {
         MutableClock clock = new MutableClock(LocalDate.of(2027, 1, 10), ZONE);
         ApplicationBootstrap app = newApp(clock);
         app.authService().register("sajjad", "Password123");
@@ -277,8 +277,8 @@ class BehaviorAcceptanceTest {
     }
 
     @Test
-    @DisplayName("US9: Edit only PENDING tasks, allow removing due date, and stay atomic on any invalid field")
-    void us9_editAtomicityAndDoneRejection() {
+    @DisplayName("Edit only PENDING tasks, allow removing due date, and stay atomic on any invalid field")
+    void editAtomicityAndDoneRejection() {
         MutableClock clock = new MutableClock(LocalDate.of(2027, 1, 10), ZONE);
         ApplicationBootstrap app = newApp(clock);
         app.authService().register("sajjad", "Password123");
@@ -305,8 +305,8 @@ class BehaviorAcceptanceTest {
     }
 
     @Test
-    @DisplayName("US10: Reject setting same status and update pending counts accurately")
-    void us10_changeStatusAndPendingCount() {
+    @DisplayName("Reject setting same status and update pending counts accurately")
+    void changeStatusAndPendingCount() {
         MutableClock clock = new MutableClock(LocalDate.of(2027, 1, 10), ZONE);
         ApplicationBootstrap app = newApp(clock);
         app.authService().register("sajjad", "Password123");
@@ -328,8 +328,8 @@ class BehaviorAcceptanceTest {
     }
 
     @Test
-    @DisplayName("US11 & CLI: Delete works in both statuses with confirmation; cancel keeps task; missing skips prompt")
-    void us11_cliConfirmationAndExactLabels() {
+    @DisplayName("Delete works in both statuses with confirmation; cancel keeps task; missing skips prompt")
+    void cliConfirmationAndExactLabels() {
         MutableClock clock = new MutableClock(LocalDate.of(2027, 1, 10), ZONE);
         String script = String.join("\n",
                 "1", "sajjad", "Password123",
@@ -357,8 +357,8 @@ class BehaviorAcceptanceTest {
     }
 
     @Test
-    @DisplayName("US12: Overdue tasks include only pending tasks due before today, sorted by dueDate then id")
-    void us12_overdueTasksAcrossListsSorted() {
+    @DisplayName("Overdue tasks include only pending tasks due before today, sorted by dueDate then id")
+    void overdueTasksAcrossListsSorted() {
         MutableClock clock = new MutableClock(LocalDate.of(2027, 1, 10), ZONE);
         ApplicationBootstrap app = newApp(clock);
         app.authService().register("sajjad", "Password123");

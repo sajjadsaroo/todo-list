@@ -6,9 +6,6 @@ import ir.aut.todo.domain.model.User;
 import java.util.Objects;
 import java.util.Optional;
 
-/**
- * In-memory implementation of {@link SessionManager}.
- */
 public class InMemorySessionManager implements SessionManager {
     private User currentUser;
 

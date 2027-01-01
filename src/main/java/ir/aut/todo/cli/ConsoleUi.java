@@ -8,10 +8,6 @@ import ir.aut.todo.service.AuthService;
 import java.util.Objects;
 import java.util.Optional;
 
-/**
- * Top-level CLI menu router coordinating specialized CLI handlers.
- * Accesses data strictly through application service interfaces.
- */
 public class ConsoleUi {
     private final AuthService authService;
     private final AuthCliHandler authCliHandler;

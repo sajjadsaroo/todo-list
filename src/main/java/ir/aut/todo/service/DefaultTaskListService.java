@@ -13,9 +13,6 @@ import ir.aut.todo.repository.TaskRepository;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * Default implementation of {@link TaskListService} using constructor injection.
- */
 public class DefaultTaskListService implements TaskListService {
     private static final int MIN_LIST_NAME_LENGTH = 1;
     private static final int MAX_LIST_NAME_LENGTH = 40;

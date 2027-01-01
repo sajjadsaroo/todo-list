@@ -6,11 +6,9 @@ import ir.aut.todo.domain.model.User;
 import java.util.Optional;
 
 /**
- * Persistence contract for {@link User} entities.
- *
- * <p><strong>Contract Guarantee:</strong> Every lookup method clearly distinguishes
- * an absent record (returns {@link Optional#empty()} or {@code false}) from a
- * storage/access failure (throws {@link DataAccessException}).</p>
+ * Repository contract for {@link User}.
+ * Missing records return {@link Optional#empty()} or {@code false};
+ * storage failures and invalid arguments throw {@link DataAccessException}.
  */
 public interface UserRepository {
 

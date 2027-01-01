@@ -10,9 +10,6 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
-/**
- * UTF-8 console input/output helper used by CLI handlers.
- */
 public class ConsoleIo {
     private final BufferedReader reader;
     private final PrintStream out;

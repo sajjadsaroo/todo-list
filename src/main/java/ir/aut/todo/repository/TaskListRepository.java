@@ -7,11 +7,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Persistence contract for {@link TaskList} entities.
- *
- * <p><strong>Contract Guarantee:</strong> Empty search results always return
- * {@link Optional#empty()} or an empty {@link List}, whereas invalid repository
- * arguments or underlying storage faults throw {@link DataAccessException}.</p>
+ * Repository contract for {@link TaskList}.
+ * Missing records return {@link Optional#empty()} or an empty {@link List};
+ * storage failures and invalid arguments throw {@link DataAccessException}.
  */
 public interface TaskListRepository {
 

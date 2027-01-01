@@ -23,8 +23,8 @@ public final class DueDate implements Comparable<DueDate> {
     }
 
     /**
-     * Parses an optional due date for task creation (US7).
-     * Only {@code null} or blank input is treated as no due date; {@code "-"} is rejected.
+     * Parses an optional due date when adding a task.
+     * Blank input returns {@code null}; {@code "-"} is rejected.
      */
     public static DueDate parseOptional(String raw) {
         if (raw == null) {
@@ -42,8 +42,8 @@ public final class DueDate implements Comparable<DueDate> {
     }
 
     /**
-     * Parses an optional due date for task editing (US9).
-     * Accepts {@code null}, blank input, or {@code "-"} to remove an existing due date.
+     * Parses an optional due date when editing a task.
+     * Blank input or {@code "-"} removes the due date.
      */
     public static DueDate parseOptionalAllowRemoval(String raw) {
         if (raw == null) {

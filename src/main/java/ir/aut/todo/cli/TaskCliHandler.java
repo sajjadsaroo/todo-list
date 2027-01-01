@@ -9,9 +9,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
-/**
- * CLI handler for task operations and overdue queries (US7-US12).
- */
 public class TaskCliHandler {
     private final TaskService taskService;
     private final ConsoleIo io;
@@ -65,7 +62,6 @@ public class TaskCliHandler {
 
     public void handleDeleteTask() {
         long taskId = io.readLong("شناسه کار: ");
-        // Verify existence and ownership before prompting for confirmation.
         Task task = taskService.getOwnedTask(taskId);
         String answer = io.readLine("آیا از حذف کار «" + task.getTitle() + "» مطمئن هستید؟ (بله/خیر): ");
         if (answer != null && isConfirmed(answer)) {
