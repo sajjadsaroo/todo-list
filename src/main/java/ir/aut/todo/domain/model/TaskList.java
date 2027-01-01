@@ -1,4 +1,4 @@
-package ir.aut.todo.model;
+package ir.aut.todo.domain.model;
 
 import java.util.Objects;
 

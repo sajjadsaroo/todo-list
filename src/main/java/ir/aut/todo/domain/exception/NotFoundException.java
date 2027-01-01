@@ -1,4 +1,4 @@
-package ir.aut.todo.exception;
+package ir.aut.todo.domain.exception;
 
 public class NotFoundException extends DomainException {
     public static final String DEFAULT_MESSAGE = "مورد یافت نشد";

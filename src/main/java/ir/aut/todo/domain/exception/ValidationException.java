@@ -1,4 +1,4 @@
-package ir.aut.todo.exception;
+package ir.aut.todo.domain.exception;
 
 public class ValidationException extends DomainException {
     public ValidationException(String message) {
