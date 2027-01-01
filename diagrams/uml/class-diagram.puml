@@ -1,0 +1,292 @@
+@startuml class-diagram
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 10
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam RoundCorner 6
+skinparam PackageBorderColor #64748B
+skinparam PackageBackgroundColor #F8FAFC
+skinparam ClassBorderColor #1E3A8A
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassHeaderBackgroundColor #DBEAFE
+skinparam InterfaceHeaderBackgroundColor #DCFCE7
+skinparam InterfaceBorderColor #15803D
+skinparam ArrowColor #334155
+
+title Final Class Diagram - Daily Task Manager (To Do List)
+
+package "ir.aut.todo.domain.model" {
+    class User {
+        - id: Long
+        - username: String
+        - passwordHash: String
+        + getId(): Long
+        + getUsername(): String
+        + getPasswordHash(): String
+        + hasUsername(candidate: String): boolean
+    }
+    class TaskList {
+        - id: Long
+        - ownerId: Long
+        - name: String
+        + getId(): Long
+        + getOwnerId(): Long
+        + getName(): String
+        + isOwnedBy(userId: Long): boolean
+    }
+    class Task {
+        - id: Long
+        - listId: Long
+        - title: String
+        - priority: Priority
+        - dueDate: DueDate
+        - status: TaskStatus
+        + getId(): Long
+        + getListId(): Long
+        + getTitle(): String
+        + getPriority(): Priority
+        + getDueDate(): DueDate
+        + getStatus(): TaskStatus
+        + isEditable(): boolean
+        + isOverdue(today: LocalDate): boolean
+        + edit(newTitle: String, newPriority: Priority, newDueDate: DueDate): void
+        + changeStatus(targetStatus: TaskStatus): void
+        + copy(): Task
+    }
+    class DueDate {
+        - date: LocalDate
+        + {static} parseOptional(raw: String): DueDate
+        + getDate(): LocalDate
+        + isBefore(referenceDate: LocalDate): boolean
+        + isValidForCreation(today: LocalDate): boolean
+        + format(): String
+    }
+    enum Priority {
+        LOW
+        MEDIUM
+        HIGH
+        + {static} parse(raw: String): Priority
+        + getLabel(): String
+    }
+    enum TaskStatus {
+        PENDING
+        DONE
+        + {static} parse(raw: String): TaskStatus
+        + getLabel(): String
+    }
+    class TaskListSummary <<record>> {
+        + id: long
+        + name: String
+        + pendingTaskCount: long
+    }
+    class OverdueTaskView <<record>> {
+        + taskId: long
+        + listName: String
+        + title: String
+        + priority: Priority
+        + dueDate: DueDate
+    }
+}
+
+package "ir.aut.todo.domain.exception" {
+    class DomainException
+    class ValidationException
+    class NotFoundException
+    class UnauthorizedException
+    class BusinessRuleException
+    class DataAccessException
+    DomainException <|-- ValidationException
+    DomainException <|-- NotFoundException
+    DomainException <|-- UnauthorizedException
+    DomainException <|-- BusinessRuleException
+    DomainException <|-- DataAccessException
+}
+
+package "ir.aut.todo.security" {
+    interface PasswordEncoder {
+        + encode(rawPassword: String): String
+        + matches(rawPassword: String, encodedPassword: String): boolean
+    }
+    class Pbkdf2PasswordEncoder {
+        - iterations: int
+        + encode(rawPassword: String): String
+        + matches(rawPassword: String, encodedPassword: String): boolean
+    }
+    PasswordEncoder <|.. Pbkdf2PasswordEncoder
+}
+
+package "ir.aut.todo.repository" {
+    interface UserRepository {
+        + save(user: User): User
+        + findById(id: Long): Optional<User>
+        + findByUsername(username: String): Optional<User>
+        + existsByUsername(username: String): boolean
+    }
+    interface TaskListRepository {
+        + save(list: TaskList): TaskList
+        + findById(id: Long): Optional<TaskList>
+        + findByOwnerId(ownerId: Long): List<TaskList>
+        + findByOwnerIdAndName(ownerId: Long, name: String): Optional<TaskList>
+        + deleteById(id: Long): boolean
+    }
+    interface TaskRepository {
+        + save(task: Task): Task
+        + findById(id: Long): Optional<Task>
+        + findByListId(listId: Long): List<Task>
+        + findByListIds(listIds: Collection<Long>): List<Task>
+        + countByListId(listId: Long): long
+        + countByListIdAndStatus(listId: Long, status: TaskStatus): long
+        + deleteById(id: Long): boolean
+    }
+}
+
+package "ir.aut.todo.repository.memory" {
+    class InMemoryUserRepository {
+        - store: Map<Long, User>
+        - idSequence: AtomicLong
+    }
+    class InMemoryTaskListRepository {
+        - store: Map<Long, TaskList>
+        - idSequence: AtomicLong
+    }
+    class InMemoryTaskRepository {
+        - store: Map<Long, Task>
+        - idSequence: AtomicLong
+    }
+    UserRepository <|.. InMemoryUserRepository
+    TaskListRepository <|.. InMemoryTaskListRepository
+    TaskRepository <|.. InMemoryTaskRepository
+}
+
+package "ir.aut.todo.service" {
+    interface SessionManager {
+        + startSession(user: User): void
+        + clearSession(): void
+        + getCurrentUser(): Optional<User>
+        + requireCurrentUser(): User
+    }
+    class InMemorySessionManager {
+        - currentUser: User
+    }
+    interface AuthService {
+        + register(rawUsername: String, rawPassword: String): User
+        + login(rawUsername: String, rawPassword: String): User
+        + logout(): void
+        + getCurrentUser(): Optional<User>
+    }
+    class DefaultAuthService {
+        - userRepository: UserRepository
+        - passwordEncoder: PasswordEncoder
+        - sessionManager: SessionManager
+    }
+    interface TaskListService {
+        + createList(rawName: String): TaskList
+        + getMyLists(): List<TaskListSummary>
+        + deleteList(listId: long): void
+    }
+    class DefaultTaskListService {
+        - taskListRepository: TaskListRepository
+        - taskRepository: TaskRepository
+        - sessionManager: SessionManager
+    }
+    interface TaskService {
+        + addTask(listId: long, rawTitle: String, rawPriority: String, rawDueDate: String): Task
+        + getTasksOfList(listId: long): List<Task>
+        + editTask(taskId: long, rawTitle: String, rawPriority: String, rawDueDate: String): Task
+        + changeStatus(taskId: long, rawTargetStatus: String): Task
+        + getOwnedTask(taskId: long): Task
+        + deleteTask(taskId: long): void
+        + getOverdueTasks(): List<OverdueTaskView>
+    }
+    class DefaultTaskService {
+        - taskRepository: TaskRepository
+        - taskListRepository: TaskListRepository
+        - sessionManager: SessionManager
+        - clock: Clock
+    }
+    SessionManager <|.. InMemorySessionManager
+    AuthService <|.. DefaultAuthService
+    TaskListService <|.. DefaultTaskListService
+    TaskService <|.. DefaultTaskService
+}
+
+package "ir.aut.todo.cli" {
+    class ConsoleIo {
+        + println(message: String): void
+        + readLine(prompt: String): String
+        + requireInput(prompt: String): String
+        + readLong(prompt: String): long
+    }
+    class AuthCliHandler {
+        + handleRegister(): void
+        + handleLogin(): void
+        + handleLogout(): void
+    }
+    class TaskListCliHandler {
+        + handleCreateList(): void
+        + handleViewLists(): void
+        + handleDeleteList(): void
+    }
+    class TaskCliHandler {
+        + handleAddTask(): void
+        + handleViewTasksOfList(): void
+        + handleEditTask(): void
+        + handleChangeTaskStatus(): void
+        + handleDeleteTask(): void
+        + handleViewOverdueTasks(): void
+    }
+    class ConsoleUi {
+        + run(): void
+    }
+}
+
+package "ir.aut.todo.bootstrap" {
+    class ApplicationBootstrap {
+        + authService(): AuthService
+        + taskListService(): TaskListService
+        + taskService(): TaskService
+        + run(): void
+    }
+    class Main {
+        + {static} main(args: String[]): void
+    }
+}
+
+Task --> Priority
+Task --> TaskStatus
+Task --> "0..1" DueDate
+TaskList ..> User : ownerId
+Task ..> TaskList : listId
+
+DefaultAuthService --> UserRepository
+DefaultAuthService --> PasswordEncoder
+DefaultAuthService --> SessionManager
+
+DefaultTaskListService --> TaskListRepository
+DefaultTaskListService --> TaskRepository
+DefaultTaskListService --> SessionManager
+
+DefaultTaskService --> TaskRepository
+DefaultTaskService --> TaskListRepository
+DefaultTaskService --> SessionManager
+
+AuthCliHandler --> AuthService
+AuthCliHandler --> ConsoleIo
+TaskListCliHandler --> TaskListService
+TaskListCliHandler --> ConsoleIo
+TaskCliHandler --> TaskService
+TaskCliHandler --> ConsoleIo
+ConsoleUi --> AuthService
+ConsoleUi --> AuthCliHandler
+ConsoleUi --> TaskListCliHandler
+ConsoleUi --> TaskCliHandler
+ConsoleUi --> ConsoleIo
+
+Main ..> ApplicationBootstrap
+ApplicationBootstrap ..> ConsoleUi
+ApplicationBootstrap ..> DefaultAuthService
+ApplicationBootstrap ..> DefaultTaskListService
+ApplicationBootstrap ..> DefaultTaskService
+@enduml

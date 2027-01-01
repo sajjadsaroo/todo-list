@@ -1,0 +1,63 @@
+@startuml sequence-diagram
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam RoundCorner 6
+skinparam SequenceParticipantBorderColor #1E3A8A
+skinparam SequenceParticipantBackgroundColor #EFF6FF
+skinparam SequenceLifeLineBorderColor #64748B
+skinparam SequenceGroupBackgroundColor #F8FAFC
+skinparam SequenceGroupBorderColor #94A3B8
+
+title Sequence Diagram (Bonus) - Edit Task (US9)
+
+actor User
+participant "TaskCliHandler" as CLI
+participant "DefaultTaskService" as Service
+participant "InMemorySessionManager" as Session
+participant "InMemoryTaskRepository" as TaskRepo
+participant "InMemoryTaskListRepository" as ListRepo
+participant "Task" as TaskObj
+
+User -> CLI : choose Edit Task (6)
+CLI -> User : prompt taskId, newTitle, newPriority, newDueDate
+User --> CLI : enter values
+CLI -> Service : editTask(taskId, newTitle, newPriority, newDueDate)
+
+Service -> Session : requireCurrentUser()
+Session --> Service : currentUser
+
+Service -> TaskRepo : findById(taskId)
+alt Task absent or list owned by another user
+    TaskRepo --> Service : Optional.empty() (or unowned task)
+    Service -> ListRepo : findById(task.listId) [if task existed]
+    ListRepo --> Service : Optional.empty() / different ownerId
+    Service --> CLI : throw NotFoundException
+    CLI --> User : display exact not-found message
+else Task exists and belongs to currentUser
+    TaskRepo --> Service : Optional.of(taskCopy)
+    Service -> ListRepo : findById(task.listId)
+    ListRepo --> Service : Optional.of(ownedList)
+
+    Service -> TaskObj : isEditable()
+    alt Task status is DONE
+        TaskObj --> Service : false
+        Service --> CLI : throw BusinessRuleException
+        CLI --> User : reject editing completed task
+    else Task status is PENDING
+        TaskObj --> Service : true
+        Service -> Service : validateTitle + Priority.parse + parseAndValidateDueDate
+        alt Any new field is invalid
+            Service --> CLI : throw ValidationException (no mutation)
+            CLI --> User : show validation error; data unchanged
+        else All new fields are valid
+            Service -> TaskObj : edit(newTitle, newPriority, newDueDate)
+            Service -> TaskRepo : save(taskCopy)
+            TaskRepo --> Service : savedTask
+            Service --> CLI : return savedTask
+            CLI --> User : show edit success message
+        end
+    end
+end
+@enduml

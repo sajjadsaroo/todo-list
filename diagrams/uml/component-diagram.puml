@@ -1,0 +1,105 @@
+@startuml component-diagram
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam RoundCorner 8
+skinparam nodesep 35
+skinparam ranksep 45
+skinparam ComponentBorderColor #1E3A8A
+skinparam ComponentBackgroundColor #EFF6FF
+skinparam RectangleBorderColor #15803D
+skinparam RectangleBackgroundColor #DCFCE7
+skinparam PackageBorderColor #64748B
+skinparam PackageBackgroundColor #F8FAFC
+skinparam ArrowColor #334155
+
+title Component Diagram - Layered Architecture
+
+package "Bootstrap" {
+    component "Main / ApplicationBootstrap\n(Composition Root)" as BootstrapComp
+}
+
+package "Presentation Layer (CLI)" {
+    component "ConsoleUi\n& ConsoleIo" as ConsoleUi
+    component "AuthCliHandler" as AuthCli
+    component "TaskListCliHandler" as ListCli
+    component "TaskCliHandler" as TaskCli
+}
+
+package "Application Service Layer" {
+    rectangle "<<interface>>\nAuthService" as IAuthSvc
+    rectangle "<<interface>>\nTaskListService" as IListSvc
+    rectangle "<<interface>>\nTaskService" as ITaskSvc
+    rectangle "<<interface>>\nSessionManager" as ISession
+
+    component "DefaultAuthService" as AuthSvc
+    component "DefaultTaskListService" as ListSvc
+    component "DefaultTaskService" as TaskSvc
+    component "InMemorySessionManager" as Session
+}
+
+package "Security" {
+    rectangle "<<interface>>\nPasswordEncoder" as IPwd
+    component "Pbkdf2PasswordEncoder" as PwdImpl
+}
+
+package "Persistence Layer (Repository)" {
+    rectangle "<<interface>>\nUserRepository" as IUserRepo
+    rectangle "<<interface>>\nTaskListRepository" as IListRepo
+    rectangle "<<interface>>\nTaskRepository" as ITaskRepo
+
+    component "InMemoryUserRepository" as UserRepo
+    component "InMemoryTaskListRepository" as ListRepo
+    component "InMemoryTaskRepository" as TaskRepo
+}
+
+package "Domain Layer" {
+    component "Entities, Value Objects & Exceptions\n(User, TaskList, Task, DueDate, Priority, TaskStatus)" as Domain
+}
+
+AuthSvc .up.|> IAuthSvc
+ListSvc .up.|> IListSvc
+TaskSvc .up.|> ITaskSvc
+Session .up.|> ISession
+PwdImpl .up.|> IPwd
+UserRepo .up.|> IUserRepo
+ListRepo .up.|> IListRepo
+TaskRepo .up.|> ITaskRepo
+
+BootstrapComp ..> ConsoleUi : wires
+BootstrapComp ..> AuthSvc : wires
+BootstrapComp ..> ListSvc : wires
+BootstrapComp ..> TaskSvc : wires
+BootstrapComp ..> UserRepo : wires
+BootstrapComp ..> ListRepo : wires
+BootstrapComp ..> TaskRepo : wires
+
+ConsoleUi --> AuthCli
+ConsoleUi --> ListCli
+ConsoleUi --> TaskCli
+ConsoleUi ..> IAuthSvc
+AuthCli --> IAuthSvc
+ListCli --> IListSvc
+TaskCli --> ITaskSvc
+
+AuthSvc --> IUserRepo
+AuthSvc --> IPwd
+AuthSvc --> ISession
+
+ListSvc --> IListRepo
+ListSvc --> ITaskRepo
+ListSvc --> ISession
+
+TaskSvc --> ITaskRepo
+TaskSvc --> IListRepo
+TaskSvc --> ISession
+
+AuthSvc ..> Domain
+ListSvc ..> Domain
+TaskSvc ..> Domain
+UserRepo ..> Domain
+ListRepo ..> Domain
+TaskRepo ..> Domain
+@enduml

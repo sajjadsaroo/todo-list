@@ -1,0 +1,40 @@
+@startuml deployment-diagram
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam RoundCorner 8
+skinparam NodeBorderColor #1E3A8A
+skinparam NodeBackgroundColor #F8FAFC
+skinparam ArtifactBackgroundColor #DBEAFE
+skinparam ArtifactBorderColor #1E40AF
+skinparam DatabaseBackgroundColor #FEF3C7
+skinparam DatabaseBorderColor #B45309
+
+title Deployment Diagram - Daily Task Manager (To Do List)
+
+node "User Workstation" <<device>> {
+    node "Terminal / Standard Console" <<environment>> {
+        component "stdin / stdout (UTF-8)" as console
+    }
+
+    node "JVM (Java 21+)" <<executionEnvironment>> {
+        artifact "todo-list-1.0.0.jar" <<artifact>> {
+            component "ir.aut.todo.bootstrap.Main" as mainEntry
+            component "CLI, Service, Repository,\nSecurity & Domain Layers" as appLayers
+        }
+
+        database "In-Memory Heap Storage" <<database>> {
+            collections "User / TaskList / Task\nLinkedHashMaps" as maps
+        }
+
+        component "JDK Crypto Provider\n(PBKDF2WithHmacSHA256)" as jdkCrypto
+    }
+}
+
+console <--> mainEntry : interactive commands\n& Persian UTF-8 output
+mainEntry --> appLayers : starts ApplicationBootstrap
+appLayers --> maps : CRUD via Repository interfaces\n(volatile per process lifetime)
+appLayers --> jdkCrypto : password hashing\n& verification
+@enduml

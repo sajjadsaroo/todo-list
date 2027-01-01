@@ -1,0 +1,61 @@
+@startuml story-03-tasks
+!pragma layout smetana
+top to bottom direction
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "IRANSansXFaNum"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam RoundCorner 10
+skinparam ArrowColor #334155
+skinparam ArrowFontColor #0F172A
+skinparam ArrowFontSize 11
+skinparam ActorBorderColor #1E40AF
+skinparam ActorBackgroundColor #DBEAFE
+skinparam PackageBorderColor #64748B
+skinparam PackageBackgroundColor #F8FAFC
+skinparam RectangleBorderColor #B45309
+skinparam RectangleBackgroundColor #FEF3C7
+
+title داستان دامنه 3: مدیریت کارها (داستان‌های کاربری 7 تا 12)
+
+package "مسیر اصلی داستان‌های کاربری 7 تا 12" as MainFlow #F0F9FF {
+    actor "کاربر" as User
+    rectangle "مشخصات کار\n(عنوان، اولویت، مهلت اختیاری)" as TaskSpec <<شیء کاری>>
+    rectangle "فهرست شخصی" as TaskList <<شیء کاری>>
+    rectangle "سیستم مدیریت کارها" as Sys <<سیستم>>
+    rectangle "کار" as Task <<شیء کاری>>
+    rectangle "تایید حذف" as Confirm <<شیء کاری>>
+    rectangle "فهرست کارهای عقب‌افتاده" as Overdue <<شیء کاری>>
+
+    User --> TaskSpec : 1. وارد می‌کند (عنوان 1 تا 80 نویسه)
+    TaskSpec --> TaskList : 2. افزودن به فهرست (وضعیت انجام‌نشده)
+    User --> Sys : 3. درخواست مشاهده کارهای یک فهرست
+    Sys --> Task : 4. نمایش شناسه، عنوان، اولویت، مهلت یا «بدون مهلت»
+    User --> Task : 5. ویرایش کار انجام‌نشده و تغییر وضعیت
+    User --> Confirm : 6. تایید نهایی پیش از حذف کار
+    Confirm --> Sys : 7. حذف کار در هر دو وضعیت انجام‌نشده و انجام‌شده
+    Sys --> Overdue : 8. نمایش کارهای انجام‌نشده با مهلت قبل از امروز
+}
+
+package "مسیرهای جایگزین (خطاها و محدودیت‌ها)" as AltFlow #FFF5F5 {
+    rectangle "ج1: شناسه فهرست یا کار ناموجود یا متعلق به کاربر دیگر\nنتیجه: نمایش دقیق «مورد یافت نشد»" as Alt1 #FFE4E6
+    rectangle "ج2: عنوان نامعتبر یا مهلت میلادی نامعتبر یا قبل از امروز\nنتیجه: رد عملیات بدون تغییر داده" as Alt2 #FFE4E6
+    rectangle "ج3: تلاش برای ویرایش کار انجام‌شده\nنتیجه: رد درخواست ویرایش" as Alt3 #FFE4E6
+    rectangle "ج4: وجود یک فیلد نامعتبر در ویرایش\nنتیجه: رد کل ویرایش (بازگشت کامل / اتمیک)" as Alt4 #FFE4E6
+    rectangle "ج5: درخواست ثبت وضعیت فعلی کار\nنتیجه: رد تغییر وضعیت" as Alt5 #FFE4E6
+    rectangle "ج6: انصراف کاربر از تایید حذف\nنتیجه: باقی ماندن کار در فهرست" as Alt6 #FFE4E6
+    rectangle "ج7: مرتب‌سازی کارهای عقب‌افتاده\nقدیمی‌ترین مهلت سپس شناسه صعودی" as Alt7 #ECFDF5
+
+    Alt1 -[hidden]right-> Alt2
+    Alt3 -[hidden]right-> Alt4
+    Alt5 -[hidden]right-> Alt6
+    Alt1 -[hidden]down-> Alt3
+    Alt3 -[hidden]down-> Alt5
+    Alt2 -[hidden]down-> Alt4
+    Alt4 -[hidden]down-> Alt6
+    Alt5 -[hidden]down-> Alt7
+}
+
+MainFlow -[hidden]down-> AltFlow
+@enduml
