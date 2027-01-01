@@ -42,6 +42,16 @@ java -Dfile.encoding=UTF-8 -jar target/todo-list-1.0.0.jar
 
 ---
 
+## ارائه تعاملی داستان‌های دامنه (سبک `egon.io`)
+
+۲۴ نمودار مستقل داستان دامنه (۱۲ مسیر اصلی + ۱۲ مسیر جایگزین مجزا) در پوشه اختصاصی `diagrams/domain-stories/` قرار دارند:
+
+- فایل [diagrams/domain-stories/index.html](diagrams/domain-stories/index.html) را در مرورگر باز کنید تا از فهرست دسته‌بندی‌شده به تمام ۲۴ داستان دسترسی داشته باشید.
+- هر فایل داخل `diagrams/domain-stories/htmls/` کاملاً مستقل و آفلاین است و با کلیدهای `Space` / `←` / `→` (یا دکمه‌های پایین صفحه) گام‌های `۱` تا `N` را به‌صورت برجسته و قدم‌به‌قدم نمایش می‌دهد.
+- تصاویر متناظر با وضوح بالا در پوشه `diagrams/domain-stories/pngs/` نگهداری می‌شوند.
+
+---
+
 ## معماری لایه‌ای و ساختار پروژه
 
 جهت وابستگی لایه‌ها یک‌طرفه است: `cli → service → repository (+ security, domain)`.
@@ -67,7 +77,11 @@ java -Dfile.encoding=UTF-8 -jar target/todo-list-1.0.0.jar
 │       ├── RepositoryContractTest.java            # ۳ تست قرارداد مخزن (تمایز خالی از خطا + کپی تدافعی)
 │       └── ServiceUnitTest.java                   # ۱ تست واحد سرویس (LSP / DIP و انتشار خطای مخزن)
 ├── diagrams/
-│   ├── domain/                                    # ۳ داستان دامنه + مدل دامنه (.puml، .svg، .png)
+│   ├── domain-stories/                            # ۲۴ داستان دامنه مستقل به سبک egon.io
+│   │   ├── index.html                             # صفحه فهرست تعاملی برای جلسه ارائه
+│   │   ├── htmls/                                 # ۲۴ ارائه HTML گام‌به‌گام آفلاین
+│   │   └── pngs/                                  # ۲۴ تصویر PNG با وضوح بالا
+│   ├── domain/                                    # مدل دامنه متعادل (.puml، .svg، .png)
 │   └── uml/                                       # کلاس، شیء، فعالیت، کامپوننت، استقرار، توالی امتیازی
 ├── docs/
 │   ├── stage-1-domain-design.md
@@ -85,9 +99,7 @@ java -Dfile.encoding=UTF-8 -jar target/todo-list-1.0.0.jar
 
 - **گزارش PDF نهایی:** [report/midterm-report.pdf](report/midterm-report.pdf)
 - **طراحی دامنه (مرحله ۱):**
-  - [story-01-account.puml](diagrams/domain/story-01-account.puml) ([PNG](diagrams/domain/story-01-account.png) | [SVG](diagrams/domain/story-01-account.svg))
-  - [story-02-lists.puml](diagrams/domain/story-02-lists.puml) ([PNG](diagrams/domain/story-02-lists.png) | [SVG](diagrams/domain/story-02-lists.svg))
-  - [story-03-tasks.puml](diagrams/domain/story-03-tasks.puml) ([PNG](diagrams/domain/story-03-tasks.png) | [SVG](diagrams/domain/story-03-tasks.svg))
+  - [فهرست تعاملی داستان‌های دامنه (`index.html`)](diagrams/domain-stories/index.html) — ۲۴ نمودار مستقل در `htmls/` و `pngs/`
   - [domain-model.puml](diagrams/domain/domain-model.puml) ([PNG](diagrams/domain/domain-model.png) | [SVG](diagrams/domain/domain-model.svg))
 - **نمودارهای UML کد نهایی (مرحله ۴):**
   - [class-diagram.puml](diagrams/uml/class-diagram.puml) ([PNG](diagrams/uml/class-diagram.png) | [SVG](diagrams/uml/class-diagram.svg))
@@ -101,11 +113,11 @@ java -Dfile.encoding=UTF-8 -jar target/todo-list-1.0.0.jar
 
 ## روند مدیریت نسخه با Git
 
-- شاخه `develop` از `main` منشعب شده و هر مرحله در یک شاخه مستقل توسعه داده شده است:
-  1. `stage-1-domain-design` ← ادغام با PR #1 در `develop`
-  2. `stage-2-initial-impl` ← ادغام با PR #2 در `develop`
-  3. `stage-3-architecture-refactor` ← ادغام با PR #3 در `develop`
-  4. `stage-4-uml-diagrams` ← ادغام با PR #4 در `develop`
-  5. `stage-6-docs-and-report` ← ادغام با PR #5 در `develop`
-  6. نسخه نهایی از `develop` با PR #6 در `main` ادغام می‌شود.
+- شاخه `develop` از `main` منشعب شده و هر مرحله/بهبود در یک شاخه مستقل توسعه داده شده است:
+  1. `stage-1-domain-design` ← ادغام در `develop`
+  2. `stage-2-initial-impl` ← ادغام در `develop`
+  3. `stage-3-architecture-refactor` ← ادغام در `develop`
+  4. `stage-4-uml-diagrams` ← ادغام در `develop`
+  5. `stage-6-docs-and-report` ← ادغام در `develop`
+  6. `docs-domain-stories-redesign` ← بازطراحی ۲۴ داستان دامنه به سبک `egon.io` با کامیت‌های مجزا و محلی
 - تمام پیام‌های کامیت انگلیسی، با فعل امری، حداکثر ۷۲ نویسه و مطابق قالب `<type>: <short summary>` ثبت شده‌اند (`init | feat | fix | style | refactor | docs | test | chore`).
