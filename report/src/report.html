@@ -465,10 +465,10 @@
 <section class="page-break">
   <h2 class="sub-title" style="margin-top:0;">مدل دامنه</h2>
   <p>
-    در مدل دامنه فقط مفاهیم اصلی مسئله شامل موجودیت‌ها (<code>User</code>، <code>TaskList</code>، <code>Task</code>)،
-    اشیای مقداری (<code>DueDate</code>، <code>Priority</code>، <code>TaskStatus</code>)، روابط، تعددها و امضای
-    متدهای اصلی آورده شده‌اند. جزئیات پیاده‌سازی مانند الگوریتم هش رمز (<code>PBKDF2</code>)، <code>salt</code>،
-    واسط‌های مخزن و لایه خط فرمان عمداً در مدل دامنه نیامده‌اند تا مدل ساده و خوانا بماند.
+    در مدل دامنه مفهومی مرحله اول فقط مفاهیم اصلی مسئله شامل موجودیت‌ها (<code>User</code>، <code>TaskList</code>، <code>Task</code>)،
+    اشیای مقداری (<code>DueDate</code>، <code>Priority</code>، <code>TaskStatus</code>)، روابط، تعددها و رفتارهای اصلی
+    دامنه آورده شده‌اند. جزئیات پیاده‌سازی مانند الگوریتم هش رمز (<code>PBKDF2</code>)، <code>salt</code>،
+    واسط‌های مخزن و لایه خط فرمان در این مدل نیامده‌اند تا روی مفاهیم اصلی متمرکز بماند.
   </p>
 
   <figure class="diagram tall">
@@ -543,8 +543,8 @@
       <tr><td>۲ — ورود</td><td>دریافت اعتبار، چاپ نتیجه</td><td>تطبیق اعتبار و شروع نشست (در خطا نشست خالی می‌ماند)</td><td><code>UserRepository.findByUsername</code></td></tr>
       <tr><td>۳ — خروج</td><td>اجرای خروج و چاپ پیام</td><td>پاک کردن نشست در <code>SessionManager</code></td><td>ندارد</td></tr>
       <tr><td>۴ — ایجاد فهرست</td><td>دریافت نام فهرست</td><td>احراز نشست، بررسی طول ۱..۴۰ و یکتایی نام برای کاربر</td><td><code>TaskListRepository.findByOwnerIdAndName</code>، <code>save</code></td></tr>
-      <tr><td>۵ — مشاهده فهرست‌ها</td><td>چاپ خلاصه یا پیام خالی بودن</td><td>احراز نشست و شمارش کارهای <code>PENDING</code></td><td><code>TaskListRepository.findByOwnerId</code>، <code>countByListIdAndStatus</code></td></tr>
-      <tr><td>۶ — حذف فهرست</td><td>دریافت شناسه و چاپ نتیجه یا دلیل رد</td><td>احراز نشست، بررسی مالکیت و صفر بودن کل کارها (حتی انجام‌شده)</td><td><code>TaskListRepository.findById</code>، <code>countByListId</code>، <code>countByListIdAndStatus</code>، <code>deleteById</code></td></tr>
+      <tr><td>۵ — مشاهده فهرست‌ها</td><td>چاپ خلاصه یا پیام خالی بودن</td><td>احراز نشست و شمارش کارهای <code>PENDING</code></td><td><code>TaskListRepository.findByOwnerId</code>، <code>TaskRepository.countByListIdAndStatus</code></td></tr>
+      <tr><td>۶ — حذف فهرست</td><td>دریافت شناسه و چاپ نتیجه یا دلیل رد</td><td>احراز نشست، بررسی مالکیت و صفر بودن کل کارها (حتی انجام‌شده)</td><td><code>TaskListRepository.findById</code>، <code>TaskRepository.countByListId</code>، <code>TaskRepository.countByListIdAndStatus</code>، <code>TaskListRepository.deleteById</code></td></tr>
       <tr><td>۷ — افزودن کار</td><td>دریافت شناسه فهرست، عنوان، اولویت و مهلت</td><td>احراز نشست، مالکیت، عنوان ۱..۸۰، اولویت و مهلت >= امروز (رد <code>-</code>)</td><td><code>TaskListRepository.findById</code>، <code>TaskRepository.save</code></td></tr>
       <tr><td>۸ — مشاهده کارها</td><td>دریافت شناسه، نمایش «بدون مهلت» برای بی‌مهلت</td><td>احراز نشست، مالکیت و بازیابی کارها</td><td><code>TaskListRepository.findById</code>، <code>TaskRepository.findByListId</code></td></tr>
       <tr><td>۹ — ویرایش کار</td><td>دریافت شناسه و مقادیر جدید (<code>-</code> یا خالی برای حذف مهلت)</td><td>احراز نشست، مالکیت، کنترل <code>PENDING</code> و اعتبارسنجی کامل پیش از تغییر</td><td><code>TaskRepository.findById</code>، <code>TaskListRepository.findById</code>، <code>TaskRepository.save</code></td></tr>
@@ -557,7 +557,7 @@
   <h2 class="sub-title">قرارداد واسط‌های مخزن</h2>
   <p>
     قرارداد تمام متدهای <code>UserRepository</code>، <code>TaskListRepository</code> و <code>TaskRepository</code>
-    در Javadoc مستند شده است. در متدهای جست‌وجو، نبود رکورد با <code>Optional.empty()</code>، لیست خالی،
+    در Javadoc مستند شده است. در متدهای جست‌وجو، نبود رکورد با <code>Optional.empty()</code>، <code>List</code> خالی،
     <code>0</code> یا <code>false</code> برگردانده می‌شود و خطای دسترسی یا آرگومان نامعتبر (مثل شناسه <code>null</code>
     یا رشته خالی در کلید جست‌وجو) با پرتاب <code>DataAccessException</code> گزارش می‌شود.
   </p>
@@ -622,7 +622,7 @@
   <h1 class="sec-title">بخش ۶: مقایسه رفتار برنامه پیش و پس از بازطراحی</h1>
   <p>
     پس از بازطراحی، همان مجموعه تست‌های رفتاری برای بررسی حفظ رفتار برنامه اجرا شد و تست‌های مدل دامنه،
-    قرارداد مخزن و انتشار خطای دسترسی در هر سه سرویس نیز به آن اضافه گردید.
+    قرارداد مخزن و انتشار خطای دسترسی در هر سه سرویس نیز به آن اضافه شد.
   </p>
 
   <div class="metrics">
@@ -643,20 +643,20 @@
       </tr>
     </thead>
     <tbody>
-      <tr><td>۱</td><td><code>us1_registerRulesAndHashing</code></td><td><span class="badge-pass">قبول</span></td><td><span class="badge-pass">قبول</span></td><td><code>trim</code> نام، یکتایی، رمز حداقل ۸ نویسه، رد ۸ فاصله و ذخیره هش حفظ شد.</td></tr>
-      <tr><td>۲</td><td><code>us2_loginRules</code></td><td><span class="badge-pass">قبول</span></td><td><span class="badge-pass">قبول</span></td><td>رد ورودی خالی و اعتبار اشتباه و ماندن در نقش مهمان حفظ شد.</td></tr>
-      <tr><td>۳</td><td><code>us3_logoutBlocksProtectedOperations</code></td><td><span class="badge-pass">قبول</span></td><td><span class="badge-pass">قبول</span></td><td>مسدود شدن تمام عملیات پس از خروج (از جمله <code>getOwnedTask</code>) حفظ شد.</td></tr>
-      <tr><td>مشترک ۴ تا ۱۲</td><td><code>shared_isolationAndExactNotFoundMessage</code></td><td><span class="badge-pass">قبول</span></td><td><span class="badge-pass">قبول</span></td><td>پیام دقیق «مورد یافت نشد» و تغییر نکردن داده‌های کاربر دیگر حفظ شد.</td></tr>
-      <tr><td>۴ و ۵</td><td><code>us4_us5_listCreationAndSummary</code></td><td><span class="badge-pass">قبول</span></td><td><span class="badge-pass">قبول</span></td><td>بازه ۱..۴۰، یکتایی به ازای کاربر و شمارش صفر فهرست خالی حفظ شد.</td></tr>
-      <tr><td>۶</td><td><code>us6_deleteListRejectsNonEmptyIncludingOnlyDoneTask</code></td><td><span class="badge-pass">قبول</span></td><td><span class="badge-pass">قبول</span></td><td>رد حذف فهرست دارای حتی یک کار انجام‌شده همراه با ذکر دلیل حفظ شد.</td></tr>
-      <tr><td>۷ و ۸</td><td><code>us7_us8_addAndViewTasks</code></td><td><span class="badge-pass">قبول</span></td><td><span class="badge-pass">قبول</span></td><td>عنوان ۱..۸۰، رد <code>-</code> و <code>2027-02-29</code>، پذیرش سال کبیسه و وضعیت اولیه انجام‌نشده تایید شد.</td></tr>
-      <tr><td>۹</td><td><code>us9_editAtomicityAndDoneRejection</code></td><td><span class="badge-pass">قبول</span></td><td><span class="badge-pass">قبول</span></td><td>رد ویرایش کار انجام‌شده، حذف مهلت و اتمیک بودن در خطا حفظ شد.</td></tr>
-      <tr><td>۱۰</td><td><code>us10_changeStatusAndPendingCount</code></td><td><span class="badge-pass">قبول</span></td><td><span class="badge-pass">قبول</span></td><td>رد وضعیت تکراری و به‌روز شدن شمارنده فهرست حفظ شد.</td></tr>
-      <tr><td>۱۱ و CLI</td><td><code>us11_cliConfirmationAndExactLabels</code></td><td><span class="badge-pass">قبول</span></td><td><span class="badge-pass">قبول</span></td><td>تأیید و لغو حذف، نمایش «بدون مهلت»، عدم پرسش در شناسه ناموجود و ارقام فارسی تایید شد.</td></tr>
-      <tr><td>۱۲</td><td><code>us12_overdueTasksAcrossListsSorted</code></td><td><span class="badge-pass">قبول</span></td><td><span class="badge-pass">قبول</span></td><td>فیلتر عقب‌افتاده‌های انجام‌نشده با نام فهرست و مرتب‌سازی مهلت سپس شناسه حفظ شد.</td></tr>
-      <tr><td>مدل دامنه</td><td><code>domainModels_enforceLengthInvariantsDirectly</code></td><td>—</td><td><span class="badge-pass">قبول</span></td><td>بررسی مستقیم محدودیت طول در سازنده‌ها و متد <code>Task.edit</code> تایید شد.</td></tr>
-      <tr><td>قرارداد مخزن</td><td><code>RepositoryContractTest</code> (۳ تست)</td><td>—</td><td><span class="badge-pass">قبول</span></td><td>تمایز نتیجه خالی از <code>DataAccessException</code> و کپی تدافعی تایید شد.</td></tr>
-      <tr><td>واحد سرویس</td><td><code>ServiceUnitTest</code> (۳ تست)</td><td>—</td><td><span class="badge-pass">قبول</span></td><td>انتشار <code>DataAccessException</code> در هر سه سرویس تایید شد.</td></tr>
+      <tr><td>۱</td><td><code>registerRulesAndHashing</code></td><td><span class="badge-pass">قبول</span></td><td><span class="badge-pass">قبول</span></td><td><code>trim</code> نام، یکتایی، رمز حداقل ۸ نویسه، رد ۸ فاصله و ذخیره هش حفظ شد.</td></tr>
+      <tr><td>۲</td><td><code>loginRules</code></td><td><span class="badge-pass">قبول</span></td><td><span class="badge-pass">قبول</span></td><td>رد ورودی خالی و اعتبار اشتباه و ماندن در نقش مهمان حفظ شد.</td></tr>
+      <tr><td>۳</td><td><code>logoutBlocksProtectedOperations</code></td><td><span class="badge-pass">قبول</span></td><td><span class="badge-pass">قبول</span></td><td>مسدود شدن تمام عملیات پس از خروج (از جمله <code>getOwnedTask</code>) حفظ شد.</td></tr>
+      <tr><td>مشترک ۴ تا ۱۲</td><td><code>isolationAndExactNotFoundMessage</code></td><td><span class="badge-pass">قبول</span></td><td><span class="badge-pass">قبول</span></td><td>پیام دقیق «مورد یافت نشد» و تغییر نکردن داده‌های کاربر دیگر حفظ شد.</td></tr>
+      <tr><td>۴ و ۵</td><td><code>listCreationAndSummary</code></td><td><span class="badge-pass">قبول</span></td><td><span class="badge-pass">قبول</span></td><td>بازه ۱..۴۰، یکتایی به ازای کاربر و شمارش صفر فهرست خالی حفظ شد.</td></tr>
+      <tr><td>۶</td><td><code>deleteListRejectsNonEmptyIncludingOnlyDoneTask</code></td><td><span class="badge-pass">قبول</span></td><td><span class="badge-pass">قبول</span></td><td>رد حذف فهرست دارای حتی یک کار انجام‌شده همراه با ذکر دلیل حفظ شد.</td></tr>
+      <tr><td>۷ و ۸</td><td><code>addAndViewTasks</code></td><td><span class="badge-pass">قبول</span></td><td><span class="badge-pass">قبول</span></td><td>عنوان ۱..۸۰، رد <code>-</code> و <code>2027-02-29</code>، پذیرش سال کبیسه و وضعیت اولیه انجام‌نشده تأیید شد.</td></tr>
+      <tr><td>۹</td><td><code>editAtomicityAndDoneRejection</code></td><td><span class="badge-pass">قبول</span></td><td><span class="badge-pass">قبول</span></td><td>رد ویرایش کار انجام‌شده، حذف مهلت و اتمیک بودن در خطا حفظ شد.</td></tr>
+      <tr><td>۱۰</td><td><code>changeStatusAndPendingCount</code></td><td><span class="badge-pass">قبول</span></td><td><span class="badge-pass">قبول</span></td><td>رد وضعیت تکراری و به‌روز شدن شمارنده فهرست حفظ شد.</td></tr>
+      <tr><td>۱۱ و CLI</td><td><code>cliConfirmationAndExactLabels</code></td><td><span class="badge-pass">قبول</span></td><td><span class="badge-pass">قبول</span></td><td>تأیید و لغو حذف، نمایش «بدون مهلت»، عدم پرسش در شناسه ناموجود و ارقام فارسی تأیید شد.</td></tr>
+      <tr><td>۱۲</td><td><code>overdueTasksAcrossListsSorted</code></td><td><span class="badge-pass">قبول</span></td><td><span class="badge-pass">قبول</span></td><td>فیلتر عقب‌افتاده‌های انجام‌نشده با نام فهرست و مرتب‌سازی مهلت سپس شناسه حفظ شد.</td></tr>
+      <tr><td>مدل دامنه</td><td><code>domainModelsEnforceLengthInvariantsDirectly</code></td><td>—</td><td><span class="badge-pass">قبول</span></td><td>بررسی مستقیم محدودیت طول در سازنده‌ها و متد <code>Task.edit</code> تأیید شد.</td></tr>
+      <tr><td>قرارداد مخزن</td><td><code>RepositoryContractTest</code> (۳ تست)</td><td>—</td><td><span class="badge-pass">قبول</span></td><td>تمایز نتیجه خالی از <code>DataAccessException</code> و کپی تدافعی تأیید شد.</td></tr>
+      <tr><td>واحد سرویس</td><td><code>ServiceUnitTest</code> (۳ تست)</td><td>—</td><td><span class="badge-pass">قبول</span></td><td>انتشار <code>DataAccessException</code> در هر سه سرویس تأیید شد.</td></tr>
     </tbody>
   </table>
 

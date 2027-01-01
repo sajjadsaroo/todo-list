@@ -292,4 +292,9 @@ ApplicationBootstrap ..> ConsoleUi
 ApplicationBootstrap ..> DefaultAuthService
 ApplicationBootstrap ..> DefaultTaskListService
 ApplicationBootstrap ..> DefaultTaskService
+ApplicationBootstrap ..> InMemoryUserRepository
+ApplicationBootstrap ..> InMemoryTaskListRepository
+ApplicationBootstrap ..> InMemoryTaskRepository
+ApplicationBootstrap ..> InMemorySessionManager
+ApplicationBootstrap ..> Pbkdf2PasswordEncoder
 @enduml

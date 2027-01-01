@@ -29,6 +29,6 @@
 
 ## تست‌های تکمیلی
 
-- `domainModels_enforceLengthInvariantsDirectly`: بررسی مستقیم محدودیت طول نام فهرست و عنوان کار در سازنده‌ها و متد `Task.edit`.
-- `RepositoryContractTest`: بررسی بازگشت `Optional.empty()`/لیست خالی/`0` برای نتایج خالی، پرتاب `DataAccessException` در ورودی نامعتبر و کپی تدافعی در `InMemoryTaskRepository`.
+- `domainModelsEnforceLengthInvariantsDirectly`: بررسی مستقیم محدودیت طول نام فهرست و عنوان کار در سازنده‌ها و متد `Task.edit`.
+- `RepositoryContractTest`: بررسی بازگشت `Optional.empty()`/`List` خالی/`0` برای نتایج خالی، پرتاب `DataAccessException` در ورودی نامعتبر و کپی تدافعی در `InMemoryTaskRepository`.
 - `ServiceUnitTest`: بررسی انتشار `DataAccessException` در هر سه سرویس `DefaultAuthService`، `DefaultTaskListService` و `DefaultTaskService`.

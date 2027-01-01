@@ -21,7 +21,7 @@
 | ۳ — خروج | اجرای خروج و چاپ پیام | پاک کردن نشست فعال | ندارد |
 | ۴ — ایجاد فهرست | دریافت نام فهرست | احراز نشست، اعتبارسنجی طول ۱..۴۰، یکتایی برای کاربر | `TaskListRepository.findByOwnerIdAndName`، `save` |
 | ۵ — مشاهده فهرست‌ها | چاپ خلاصه یا پیام خالی بودن | احراز نشست و شمارش کارهای انجام‌نشده | `TaskListRepository.findByOwnerId`، `TaskRepository.countByListIdAndStatus` |
-| ۶ — حذف فهرست | دریافت شناسه و چاپ نتیجه یا دلیل رد | احراز نشست، بررسی مالکیت و صفر بودن کل کارها (حتی انجام‌شده) | `TaskListRepository.findById`، `countByListId`، `countByListIdAndStatus`، `deleteById` |
+| ۶ — حذف فهرست | دریافت شناسه و چاپ نتیجه یا دلیل رد | احراز نشست، بررسی مالکیت و صفر بودن کل کارها (حتی انجام‌شده) | `TaskListRepository.findById`، `TaskRepository.countByListId`، `TaskRepository.countByListIdAndStatus`، `TaskListRepository.deleteById` |
 | ۷ — افزودن کار | دریافت شناسه فهرست، عنوان، اولویت و مهلت | احراز نشست، مالکیت، اعتبارسنجی عنوان ۱..۸۰، اولویت و مهلت میلادی >= امروز (رد `-`) | `TaskListRepository.findById`، `TaskRepository.save` |
 | ۸ — مشاهده کارهای فهرست | دریافت شناسه و نمایش «بدون مهلت» برای مهلت خالی | احراز نشست، مالکیت و بازیابی کارها | `TaskListRepository.findById`، `TaskRepository.findByListId` |
 | ۹ — ویرایش کار | دریافت شناسه و مقادیر جدید (`-` یا خالی برای حذف مهلت) | احراز نشست، مالکیت، کنترل وضعیت `PENDING` و اعتبارسنجی کامل پیش از تغییر | `TaskRepository.findById`، `TaskListRepository.findById`، `TaskRepository.save` |
@@ -39,4 +39,4 @@
 
 ## ۴. قرارداد مخازن
 
-در هر سه واسط `UserRepository`، `TaskListRepository` و `TaskRepository`، نبود رکورد با `Optional.empty()`، لیست خالی، `0` یا `false` برگردانده می‌شود و تنها خطای دسترسی یا ورودی نامعتبر مخزن باعث پرتاب `DataAccessException` می‌شود.
+در هر سه واسط `UserRepository`، `TaskListRepository` و `TaskRepository`، نبود رکورد با `Optional.empty()`، `List` خالی، `0` یا `false` برگردانده می‌شود و تنها خطای دسترسی یا ورودی نامعتبر مخزن باعث پرتاب `DataAccessException` می‌شود.
