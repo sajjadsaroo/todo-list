@@ -75,7 +75,7 @@ public class DefaultAuthService implements AuthService {
     }
 
     private void validatePassword(String rawPassword) {
-        if (rawPassword == null || rawPassword.isEmpty()) {
+        if (rawPassword == null || rawPassword.isBlank()) {
             throw new ValidationException("رمز عبور الزامی است.");
         }
         if (rawPassword.length() < MIN_PASSWORD_LENGTH) {
